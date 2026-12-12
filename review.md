@@ -1,10 +1,10 @@
-# Provider-Native Three-Lens Review & Verification Evidence (`0.9.0-draft`)
+# Provider-Native Three-Lens Review & Verification Evidence (`v1.0.0`)
 
 This preprint is an informal AI-assisted mathematical manuscript with executable pure-Python checks. Agent review is **not** independent human peer review, Lean formalization, or global novelty certification. **Ordinary $\mathrm{BPP}$ versus $\mathrm{BQP}$ remains strictly open.**
 
 ## Review Panel & Final Verdicts
 
-Following initial Codex `gpt-6.3-astra` draft review (Round-04 `GO`, 0 blockers, 0 majors), all three independent provider-native lenses reviewed the **exact same frozen mathematical snapshot** commit `9a40d35c790a70f97f8abd91a7bf0601364a3228` (deterministic PDF SHA-256 `B2693A3AB6CF9EB8B77B99AF4D9835F5BC54C7D75419F85B71525FA2C4E7908D`, `0` Tectonic warnings). All ten reviewed source, script, PDF, and metadata files remain byte-for-byte unchanged; only this file, [`review-evidence.json`](review-evidence.json), and the path-redacted reports under [`reviews/`](reviews/) were appended after final review.
+Following initial Codex `gpt-6.3-astra` draft review (Round-04 `GO`, 0 blockers, 0 majors), all three independent provider-native lenses reviewed the **exact same frozen mathematical snapshot** commit `9a40d35c790a70f97f8abd91a7bf0601364a3228` (deterministic PDF SHA-256 `B2693A3AB6CF9EB8B77B99AF4D9835F5BC54C7D75419F85B71525FA2C4E7908D`, `0` Tectonic warnings). All seven core mathematical, verification, PDF, Lean-plan, and license files (`manuscript.tex`, `manuscript.pdf`, `verify.py`, `lean-certification-plan.md`, `LICENSE`, `.gitignore`, `.gitattributes`) remain byte-for-byte identical to the certified frozen mathematical snapshot `9a40d35c790a`; after final review, only [`review.md`](review.md), [`review-evidence.json`](review-evidence.json), [`reviews/`](reviews/), and the `v1.0.0` version/DOI metadata fields in `CITATION.cff`, `.zenodo.json`, and `README.md` (Zenodo DOI [`10.5281/zenodo.25136200`](https://doi.org/10.5281/zenodo.25136200), concept DOI `10.5281/zenodo.25136199`) were updated for public release.
 
 | Lens | Model / Tool | Snapshot Covered | Verdict | Report |
 | --- | --- | --- | --- | --- |

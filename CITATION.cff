@@ -1,12 +1,13 @@
 cff-version: "1.2.0"
-message: "Please cite this informal preprint when using these results. Ordinary BPP versus BQP remains strictly open; not Lean-certified or peer-reviewed. The repository URL below is the forthcoming public archive identifier."
+message: "Please cite this informal preprint when using these results. Ordinary BPP versus BQP remains strictly open; not Lean-certified or peer-reviewed."
 title: "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Singularity-Free Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
 authors:
   - family-names: Fredriksen
     given-names: Daniel
     affiliation: Quantyra Inc.
     orcid: "https://orcid.org/0009-0002-9123-7435"
-version: "0.9.0-draft"
+version: "1.0.0"
+doi: "10.5281/zenodo.25136200"
 license: CC-BY-4.0
 url: "https://github.com/Quantyra/operator-rank-volterra-dyson-collapse"
 repository-code: "https://github.com/Quantyra/operator-rank-volterra-dyson-collapse"
@@ -21,4 +22,5 @@ preferred-citation:
       affiliation: Quantyra Inc.
       orcid: "https://orcid.org/0009-0002-9123-7435"
   year: 2026
-  notes: "Informal AI-assisted mathematical preprint with executable Python checks; not Lean-formalized or peer-reviewed; ordinary BPP versus BQP remains strictly open. Repository URL is the forthcoming public archive identifier."
+  doi: "10.5281/zenodo.25136200"
+  notes: "Informal AI-assisted mathematical preprint with executable Python checks; not Lean-formalized or peer-reviewed; ordinary BPP versus BQP remains strictly open."
