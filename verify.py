@@ -790,9 +790,9 @@ def spin2k_factor_from_bdg(H_cal, t):
 
 def spin2k_product_vacuum_amp(factors):
     """
-    Singularity-free exact-phase evaluation of <0^k| W_m ... W_1 |0^k> for ANY sequence of
-    Spin(2k) factors W_r = exp(-i H_r t_r) given as (O_r, thetas_r) (ordered left-to-right:
-    factors[0] is leftmost W_m, factors[-1] is rightmost W_1).
+    Singularity-free exact-phase evaluation of <0^k| W^(1) ... W^(m) |0^k> for ANY sequence of
+    Spin(2k) factors W^(r) = exp(-i H_r t_r) given as (O_r, thetas_r) (ordered left-to-right:
+    factors[0] is leftmost W^(1), factors[-1] is rightmost W^(m)).
     Uses a single (2mk) x (2mk) optional-pair Pfaffian with ZERO Thouless inversions and ZERO
     branch-cut ambiguity (works identically through all zeros of det U(t) and for all k >= 1).
     """
@@ -1009,8 +1009,8 @@ def eval_quad_real_f2(k, B_rows, l_mask):
 
 def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, const_bit=0, n_candidates=4):
     """
-    Exact integer Las Vegas cubic-sum solver adapting Lampert (2024):
-    computes (-1)^const_bit * sum_{x in F_2^d} (-1)^{lin.x + quad(x) + cubic(x)}
+    Self-contained exact integer Las Vegas cubic-sum solver (compare Adiprasito-Kazhdan-Ziegler
+    2021; Lampert 2025): computes (-1)^const_bit * sum_{x in F_2^d} (-1)^{lin.x + quad(x) + cubic(x)}
     using GF(2) XOR arithmetic and mandatory subspace/basis-triple invariants.
     """
     def hessian(v):
@@ -1925,7 +1925,7 @@ def main():
     assert sp_err < 1e-12
 
     # Exact Gaussian-integer (Z[i]) verification of 4-mode 3-CZ rank-4/4 wall:
-    # Work with unnormalized 2|++> (entries in {0, 1}) so 4*A_0 = (8, -6) and 4*A_0*K_{Q1,Q2} is in Z[i]!
+    # Work with unnormalized 2|++> (entries in {0, 1}) so 4*A_ref = (8, -6) and 4*A_ref*K_{Q1,Q2} is in Z[i]!
     Gp4_gi = [[(0, 0)] * 4 for _ in range(4)]
     Gp4_gi[0][0], Gp4_gi[0][3], Gp4_gi[3][0], Gp4_gi[3][3] = Gp_e_gi[0][0], Gp_e_gi[0][1], Gp_e_gi[1][0], Gp_e_gi[1][1]
     Gp4_gi[1][1], Gp4_gi[1][2], Gp4_gi[2][1], Gp4_gi[2][2] = Gp_o_gi[0][0], Gp_o_gi[0][1], Gp_o_gi[1][0], Gp_o_gi[1][1]
@@ -1968,7 +1968,7 @@ def main():
         gammas_gi.extend([ge, go])
 
     A0_x4 = gi_dot(pp2, gi_mat_vec(Gp16_gi, gi_mat_vec(Gp16_gi, gi_mat_vec(Gp16_gi, pp2))))
-    assert A0_x4 == (8, -6)  # Exact 4*A_0 = 8 - 6i!
+    assert A0_x4 == (8, -6)  # Exact 4*A_ref = 8 - 6i!
     A0_c = complex(A0_x4[0], A0_x4[1]) / 4.0
     # Left-multiplied real row vector braL_x2 = pp2^T Gp16_gi
     def gi_vec_mat(v, M):
