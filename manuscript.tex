@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[hmargin=0.88in,vmargin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Chart-Safe Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination},
+  pdfauthor={Daniel Fredriksen}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\BQP}{\mathrm{BQP}}
+\newcommand{\BPP}{\mathrm{BPP}}
+
+\title{\vspace{-0.32in}Exact-Phase Volterra--Dyson Collapse Across Clifford, Passive $U(k)$,\\and Chart-Safe $\Spin(2k)$ Fermionic Systems, with Common-Disk Conformal\\Barriers and Gaussian Parity-Cycle Pfaffian Elimination}
+\author{Daniel Fredriksen\\{\small Quantyra Inc.}\\
+{\small\href{https://orcid.org/0009-0002-9123-7435}{ORCID 0009-0002-9123-7435}}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.45\baselineskip}
+
+\begin{abstract}
+We present a unified exact-phase subspace-compression framework for simulating bounded-rank non-free perturbations interleaved with three classical simulation pillars---Clifford circuits, passive fermionic linear optics ($U(k)$), and non-particle-conserving Bogoliubov--de~Gennes ($\Spin(2k)$) evolutions---together with sharp conformal, algebraic, and Gaussian Pfaffian-elimination barriers showing where low-rank and polynomial-sketch methods fail. First, using the exact-phase $\mathrm{CH}$-form of Bravyi et~al., we give deterministic polynomial-time Volterra--Dyson recurrences for arbitrary-depth Clifford circuits interleaved with codimension-$O(\log k)$ multi-controlled phase gates and exact Gram-matrix compression for frustrated non-commuting stabilizer-projector Hamiltonians $H=\sum_{a=1}^s \lambda_a\ket{\sigma_a}\bra{\sigma_a}$ (computing $e^{-iHt}\ket{\psi_{\mathrm{in}}}$ via the block exponential $\phi_1(-itM)$ and exact linear inverses $(H+\mu I)^{-1}\ket{\psi_{\mathrm{in}}}$ under explicit conditioning and input-representation hypotheses, audited against $64$-dimensional dense statevectors and run at $60$ qubits). Second, we lift the same Volterra--Dyson and continuous Duhamel--Volterra architecture to full-rank all-to-all passive fermionic $U(k)$ dynamics perturbed by $s=\mathrm{poly}(k)$ Slater-determinant projectors, pairing Romberg-extrapolated trapezoidal quadrature with a certified piecewise-cubic Hermite Schr\"odinger residual error bound $\|\psi(T)-\widetilde{\psi}(T)\|\le \int_0^T \|(i\partial_t - H)\widetilde{\psi}(t)\|\,dt$ that catches catastrophic norm-preserving phase errors (explicitly reproducing a $T=32$ norm-only false pass with amplitude error $2.4858$). Third, we remove particle-number conservation via an adaptive chart-safe $\Spin(2k)$ Bogoliubov--de~Gennes propagator using Robledo's Pfaffian overlap formula and pairwise Bogoliubov chart transitions, eliminating singular intermediate Thouless inversions ($\det U(\pi/2)=0$ on a two-mode pairing generator). Fourth, we isolate four sharp barriers and repairs: a common-disk conformal harmonic-measure lower bound on $D=\{|z-1/3|\le 2/3\}$ covering complex multishift products; exact distinction between literal Schur-complement ($\kappa_2=455.3421$, $6.78496$) and reweighted-chain ($\kappa_2=6.85410$) condition numbers; exact compatible-pair counts certifying the scalable six-qubit nonflat block $B_6$ ($r_T=12$, $M_2=3263/8$) while retiring a defective four-qubit block ($r_T=2$, $M_2=15$); and a Las~Vegas cubic-sum solver \texttt{Alg CubeZero-3a} (expected $\mathrm{poly}(d)2^{3a}$ time adapting Lampert's trilinear rank argument, with mandatory basis-triple verification repairing a heuristic failure on $xyz$). Fifth, we develop a full-rank two-mode Gaussian matchgate replacement for $\mathrm{CZ}$ ($G_\pm=D\pm C$, $\det G_\pm=i$), prove the exact cycle-space variance identity and an explicit $3^b$ exponential-variance falsifier for independent sign sampling, prove an exact rank-$\le 3$ four-leg-to-pair Pfaffian elimination rule and single-Pfaffian simultaneous optional-pair contraction, and exhibit an explicit four-mode three-$\mathrm{CZ}$ rank-$4/4$ falsifier (scaled determinant $6144+1792i$) showing that automatic rank-$3$ elimination is not universal. Exact algebraic identities and double-precision numerical audits are provided in a self-contained pure-Python script. This is an informal AI-assisted preprint, not Lean-formalized or peer-reviewed; ordinary $\BPP$ versus $\BQP$ remains strictly open.
+\end{abstract}
+
+\section{Introduction and Unified Operator-Rank Framework}
+
+Classical simulation algorithms for quantum circuits typically rest on an algebraically closed ``free'' subgroup---the Clifford group, passive fermionic linear optics ($U(k)$), or full fermionic Gaussian evolutions ($\Spin(2k)$)---for which overlaps between computational or reference states can be computed with exact global phase in polynomial time~\cite{bbccgh19,td02,jm08,robledo09,dk24}. Adding generic constant-locality non-free interactions (such as $T$, $\mathrm{CCZ}$, or Hubbard $n_i n_j$ gates) immediately restores quantum universality; yet such local gates have exponentially large \emph{operator rank} ($\Theta(2^k)$) on the $2^k$-dimensional Hilbert space.
+
+A dual regime arises when non-free perturbations are arbitrary entangling operations of \emph{polynomial operator rank} $s=\mathrm{poly}(k)$ (e.g., codimension-$O(\log k)$ multi-controlled phase gates $\mathrm{C}^{k-1-c}Z(\theta)$, non-orthogonal entangled stabilizer-projector Hamiltonians, or rank-$s$ Slater/BCS reflections). Because the perturbation image lies inside a polynomial-dimensional subspace spanned by states whose pairwise transition amplitudes under the free group are efficiently computable with exact complex phase, both discrete circuits and continuous-time interacting Hamiltonians close inside a polynomial-dimensional Volterra--Dyson recurrence. Crucially, polynomial operator rank alone does not guarantee tractable overlap evaluation---for example, $H=Z_1$ has full operator rank $2^k$ while its Krylov space from any input has dimension at most $2$, whereas rank-$1$ projectors onto computationally hard states cannot be overlapped efficiently---so tractability relies specifically on the combination of bounded perturbation rank \emph{and} exact-phase free-group overlap access.
+
+Conversely, understanding the exact boundary between tractable low-rank compression and universal $\BQP$ requires sharp negative witnesses: conformal lower bounds on polynomial approximations, rigorous continuous-time residual certification, singularity-safe double-cover tracking, provably verified cubic subspace discovery, and exact Pfaffian-rank obstructions to matchgate cycle elimination. Theorems~\ref{thm:ch-dyson}--\ref{thm:pfaffian-elim} establish both sides of this boundary cleanly.
+
+\section{Exact-Phase \texorpdfstring{$\mathrm{CH}$}{CH}-Form Volterra--Dyson and Gram Compression}
+
+\begin{theorem}[Clifford Volterra--Dyson and frustrated stabilizer-projector Gram compression]\label{thm:ch-dyson}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Discrete interleaved circuits (\texttt{Alg Dyson-CkZ}).} Let $U_0,\dots,U_R$ be arbitrary $k$-qubit Clifford circuits (total gate count $|C|$), and let $G_r = I + (e^{i\theta_r}-1)\sum_{w\in S_r}\ket{w}\bra{w}$ ($1\le r\le R$) be arbitrary-phase diagonal projections onto subsets $S_r\subseteq\F^k$ of total rank $M:=\sum_{r=1}^R |S_r|$. Then for any $x_{\mathrm{in}},x_{\mathrm{out}}\in\F^k$, the intermediate amplitudes $v_{r,w}:=\bra{w}U_{r-1}G_{r-1}\cdots G_1 U_0\ket{x_{\mathrm{in}}}$ satisfy the strictly lower-triangular Volterra--Dyson recurrence
+\begin{equation}\label{eq:dyson-disc}
+v_{r,w} = \bra{w}U_{r-1\leftarrow 0}\ket{x_{\mathrm{in}}} + \sum_{j=1}^{r-1}(e^{i\theta_j}-1)\sum_{u\in S_j}\bra{w}U_{r-1\leftarrow j}\ket{u}\,v_{j,u},
+\end{equation}
+where $U_{b\leftarrow a}:=U_b U_{b-1}\cdots U_a$, and the output amplitude is $\bra{x_{\mathrm{out}}}U_{R\leftarrow 0}\ket{x_{\mathrm{in}}} + \sum_{j=1}^R (e^{i\theta_j}-1)\sum_{u\in S_j}\bra{x_{\mathrm{out}}}U_{R\leftarrow j}\ket{u}v_{j,u}$. Using the exact-phase $\mathrm{CH}$-form of Bravyi et~al.~\cite{bbccgh19}, forward substitution computes the exact algebraic amplitude in $O(M(|C|k + Mk^2))$ arithmetic operations (polynomial whenever $R=\mathrm{poly}(k)$ and $\max_r |S_r|=2^{O(\log k)}$).
+\item \emph{Frustrated stabilizer-projector Hamiltonians.} Let $\ket{\sigma_a}=V_a\ket{0^k}$ ($1\le a\le s$) be arbitrary (possibly non-orthogonal and volume-law entangled) $k$-qubit stabilizer states with Clifford descriptions $V_a$ of size at most $L$, let $\lambda_1,\dots,\lambda_s\in\R$, and set $H:=\sum_{a=1}^s \lambda_a\ket{\sigma_a}\bra{\sigma_a}$. Define the $s\times s$ complex Gram matrix $G_{ab}:=\braket{\sigma_a}{\sigma_b}=\bra{0^k}V_a^\dagger V_b\ket{0^k}$, the subspace matrix $M:=\operatorname{diag}(\lambda)\,G$, and for a stabilizer input $\ket{\psi_{\mathrm{in}}}$, the overlap vector $(u_{\mathrm{in}})_a:=\braket{\sigma_a}{\psi_{\mathrm{in}}}$. Then for every function $f$ analytic on a neighborhood of the spectrum of $H$ (with $g(z):=(f(z)-f(0))/z$ analytic),
+\begin{equation}\label{eq:gram-fH}
+f(H)\ket{\psi_{\mathrm{in}}} = f(0)\ket{\psi_{\mathrm{in}}} + \sum_{a=1}^s c_a\ket{\sigma_a}, \qquad c = g(M)\bigl(\operatorname{diag}(\lambda)\,u_{\mathrm{in}}\bigr).
+\end{equation}
+In particular:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item For time evolution $f(z)=e^{-izt}$, $c = (-it)\,\phi_1(-itM)\,(\operatorname{diag}(\lambda)u_{\mathrm{in}})$, where the entire function $\phi_1(A):=(e^A-I)A^{-1}=\sum_{m=0}^\infty A^m/(m+1)!$ is evaluated without matrix inversion via the $2s\times 2s$ block exponential $\exp\bigl(\begin{smallmatrix}A&I\\0&0\end{smallmatrix}\bigr)=\bigl(\begin{smallmatrix}e^A&\phi_1(A)\\0&I\end{smallmatrix}\bigr)$.
+\item For shifted linear inversion (HHL~\cite{hhl09}) $f(z)=(z+\mu)^{-1}$ whenever $-\mu\notin\operatorname{spec}(H)\cup\{0\}$, $(M+\mu I)c = -\mu^{-1}\operatorname{diag}(\lambda)u_{\mathrm{in}}$ yields the exact inverse state $(H+\mu I)^{-1}\ket{\psi_{\mathrm{in}}}=\mu^{-1}\ket{\psi_{\mathrm{in}}}+\sum_{a=1}^s c_a\ket{\sigma_a}$ with zero residual on $\C^{2^k}$.
+\end{itemize}
+Forming $G$ and $u_{\mathrm{in}}$ takes $O(s^2 L k)$ operations via $\mathrm{CH}$-form; numerical evaluation of $c$ to target precision $\varepsilon$ requires standard input-representation, spectral-norm ($\|M\|t$), and conditioning ($\kappa(M+\mu I)$) polynomial bit precision.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), telescoping the discrete Duhamel identity $G_j = I + (e^{i\theta_j}-1)\sum_{u\in S_j}\ket{u}\bra{u}$ inductively from $r=1$ to $R$ gives $\ket{\psi_r}=U_{r-1\leftarrow 0}\ket{x_{\mathrm{in}}}+\sum_{j=1}^{r-1}(e^{i\theta_j}-1)\sum_{u\in S_j}v_{j,u}\,U_{r-1\leftarrow j}\ket{u}$; projecting onto $\bra{w}$ ($w\in S_r$) yields~\eqref{eq:dyson-disc}. Evolving each $\ket{u}$ once forward through $U_j,\dots,U_R$ in $\mathrm{CH}$-form costs $O(|C|k)$ for gate updates plus $O(Mk^2)$ for querying overlaps at subsequent layers.
+
+For~(2), $H\ket{\psi_{\mathrm{in}}}=\sum_{b=1}^s \lambda_b (u_{\mathrm{in}})_b\ket{\sigma_b}$ and $H\ket{\sigma_b}=\sum_{a=1}^s \lambda_a G_{ab}\ket{\sigma_a}=\sum_{a=1}^s M_{ab}\ket{\sigma_a}$. By induction on $m\ge 1$,
+\[
+H^m\ket{\psi_{\mathrm{in}}} = \sum_{a=1}^s \bigl(M^{m-1}\operatorname{diag}(\lambda)u_{\mathrm{in}}\bigr)_a \ket{\sigma_a}.
+\]
+Because the eigenvalues of $H$ on the invariant subspace $\operatorname{span}\{\ket{\psi_{\mathrm{in}}},\ket{\sigma_1},\dots,\ket{\sigma_s}\}$ are contained in $\operatorname{spec}(M)\cup\{0\}$ (for every eigenvector $v$ of $H$ with eigenvalue $\nu\neq 0$, $v=\sum_a c_a\ket{\sigma_a}$ with $Mc=\nu c$), substituting the Taylor/functional-calculus expansion $f(z)=f(0)+zg(z)$ yields~\eqref{eq:gram-fH}. For $f(z)=(z+\mu)^{-1}$, direct application gives
+\[
+(H+\mu I)\left(\frac{1}{\mu}\ket{\psi_{\mathrm{in}}}+\sum_{a=1}^s c_a\ket{\sigma_a}\right)
+= \ket{\psi_{\mathrm{in}}} + \sum_{a=1}^s \left(\frac{\lambda_a (u_{\mathrm{in}})_a}{\mu} + ((M+\mu I)c)_a\right)\ket{\sigma_a} = \ket{\psi_{\mathrm{in}}}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Dense $64\mathrm{D}$ and live $60$-qubit numerical audits]
+In \texttt{verify.py}, \texttt{Alg Dyson-CkZ} matches $64\mathrm{D}$ dense statevectors to $0.00\times 10^{0}$ error on an $8$-layer $6$-qubit mixed rank-$1/2/4$ circuit; Gram compression matches dense $64\times 64$ matrix exponentials ($t=5.0$) to $3.22\times 10^{-15}$ and dense HHL solves ($\mu=2.5$) to $5.19\times 10^{-17}$; and live $60$-qubit ($2^{60}$) tests achieve $0.00$ echo error on a $20$-layer $\mathrm{C}^{59}Z(\theta)$ circuit and $2.55\times 10^{-15}$ norm error ($t=100.0$) / $8.14\times 10^{-16}$ HHL residual on $s=12$ non-commuting entangled stabilizer projectors.
+\end{remark}
+
+\section{Passive \texorpdfstring{$U(k)$}{U(k)} Fermionic Volterra--Dyson and Hermite Residual Bounds}
+
+Replacing the Clifford group by passive fermionic linear optics ($U(k)$ single-particle unitaries acting on $p$-fermion Slater determinants via $\Gamma(V)$) leaves stabilizer-based simulators with exponential extent $2^{\Omega(k)}$, yet exact-phase overlaps $\bra{\phi(F_b)}\Gamma(V)\ket{\phi(F_a)}=\det(F_b^\dagger V F_a)$ remain computable in $O(k^3)$ time with zero sign ambiguity~\cite{td02}.
+
+\begin{theorem}[Passive $U(k)$ Volterra--Dyson collapse and certified Schr\"odinger residual]\label{thm:flo-volterra}
+Let $H_0=\sum_{i,j=0}^{k-1} h_{ij} c_i^\dagger c_j$ ($h^\dagger=h$) be an arbitrary $k$-mode free-fermion Hamiltonian, and let $V=\sum_{a=1}^s \lambda_a\ket{\phi_a}\bra{\phi_a}$ be a rank-$s$ non-Gaussian perturbation spanned by $p$-particle Slater determinants $\ket{\phi_a}=\ket{\phi(F_a)}$ ($F_a\in\C^{k\times p}$, $F_a^\dagger F_a=I_p$).
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Discrete (\texttt{Alg Dyson-FLO}) and continuous (\texttt{Alg Volterra-FLO}) equations.} Interleaving $R$ arbitrary $U(k)$ unitaries with rank-$m_r$ orthogonal Slater reflections closes in the same lower-triangular recurrence~\eqref{eq:dyson-disc} with overlaps $\det(F_{r,w}^\dagger U_{r-1\leftarrow j} F_{j,u})$ in $O(R^2 m_{\max}^2 k^3)$ operations. For continuous evolution $\ket{\psi(t)}=e^{-i(H_0+V)t}\ket{\psi_{\mathrm{in}}}$ from a Slater input $\ket{\psi_{\mathrm{in}}}$, the Duhamel identity yields the closed $s$-dimensional Toeplitz Volterra integral equation of the second kind
+\begin{equation}\label{eq:volterra-flo}
+v_b(t) = f_b(t) - i\sum_{a=1}^s \lambda_a\int_0^t K_{ba}(t-\tau)\,v_a(\tau)\,d\tau,
+\end{equation}
+where $v_b(t):=\braket{\phi_b}{\psi(t)}$, $f_b(t):=\det(F_b^\dagger e^{-iht} F_{\mathrm{in}})$, and $K_{ba}(\Delta):=\det(F_b^\dagger e^{-ih\Delta} F_a)$.
+\item \emph{Insufficiency of norm-conservation checks and certified Schr\"odinger residual.} Checking only that an extrapolated approximation preserves unitarity $\|\widetilde{\psi}(T)\|^2\approx 1$ does \emph{not} certify amplitude accuracy: for the scalar problem $H_0=0$, $\lambda=1$, $T=32$, the trapezoidal recurrence $v_N=((1-iT/(2N))/(1+iT/(2N)))^N$ has $|v_N|\equiv 1$ identically, so the $(8,16,32)$ Romberg combination yields extrapolated norm squared $1+O(10^{-15})$ while its amplitude error is $|v_R-e^{-32i}|\approx 2.4858$. By contrast, for any continuously differentiable (or piecewise-$C^1$) trajectory $\widetilde{\psi}\colon[0,T]\to\C^{2^k}$ and exact normalized evolution $\ket{\psi(t)}=e^{-iHt}\ket{\psi(0)}$ with $H=H_0+V$ Hermitian,
+\begin{equation}\label{eq:schrodinger-res}
+\bigl\|\ket{\psi(T)} - \ket{\widetilde{\psi}(T)}\bigr\|_2 \le \bigl\|\ket{\psi(0)}-\ket{\widetilde{\psi}(0)}\bigr\|_2 + \int_0^T \bigl\|(i\partial_t - H)\ket{\widetilde{\psi}(t)}\bigr\|_2\,dt.
+\end{equation}
+In particular, evaluating~\eqref{eq:schrodinger-res} on the piecewise-cubic Hermite interpolant matching grid values and exact time derivatives $\dot{\widetilde{\psi}}(t_m)=-iH\widetilde{\psi}(t_m)$ certifies every normalized detector amplitude $|\braket{\chi}{\psi(T)}-\braket{\chi}{\widetilde{\psi}(T)}|$ rigorously.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows immediately by applying Duhamel's formula
+\[
+e^{-i(H_0+V)t}=e^{-iH_0 t}-i\int_0^t e^{-iH_0(t-\tau)}V e^{-i(H_0+V)\tau}\,d\tau
+\]
+to $\ket{\psi_{\mathrm{in}}}$ and projecting onto each $\bra{\phi_b}$, using the Cauchy--Binet Slater-overlap identity $\bra{\phi(F_b)}\Gamma(U)\ket{\phi(F_a)}=\det(F_b^\dagger U F_a)$.
+
+For~(2), define the error vector $\ket{e(t)}:=\ket{\widetilde{\psi}(t)}-\ket{\psi(t)}$ and the defect $\ket{r(t)}:=(i\partial_t - H)\ket{\widetilde{\psi}(t)}$. Since $(i\partial_t-H)\ket{\psi(t)}=0$, we have $\partial_t\bigl(e^{iHt}\ket{e(t)}\bigr) = -i e^{iHt}\ket{r(t)}$. Integrating over $[0,T]$ and applying the triangle inequality together with unitarity of $e^{iHt}$ gives
+\[
+\|\ket{e(T)}\|_2 = \|e^{iHT}\ket{e(T)}\|_2 = \left\|\ket{e(0)} - i\int_0^T e^{iHt}\ket{r(t)}\,dt\right\|_2
+\le \|\ket{e(0)}\|_2 + \int_0^T \|\ket{r(t)}\|_2\,dt,
+\]
+proving~\eqref{eq:schrodinger-res}. On the $T=32$ scalar example, $v_N$ lies on the unit circle for all $N$, so any affine Romberg combination of $|v_N|^2$ equals $1$ identically despite gross phase aliasing at $T/N\ge 1$, whereas \texttt{verify.py} shows the Hermite residual gives $2.3851 \ge 1.8362$ at $N=32$ (immediately flagging the coarse grid) and $0.00260 \ge 0.00260$ at $N=1024$.
+\end{proof}
+
+\section{Adaptive Chart-Safe \texorpdfstring{$\Spin(2k)$}{Spin(2k)} Bogoliubov--de~Gennes Propagation}
+
+Dropping particle-number conservation generalizes $H_0$ to a full quadratic Bogoliubov--de~Gennes (BdG) Hamiltonian
+\[
+H_{\mathrm{BdG}} = \sum_{i,j=0}^{k-1} A_{ij} c_i^\dagger c_j + \frac{1}{2}\sum_{i,j=0}^{k-1}\bigl(B_{ij} c_i^\dagger c_j^\dagger + (B^\dagger)_{ij} c_i c_j\bigr) - \frac{1}{2}\Tr(A),
+\qquad A^\dagger=A,\; B^\top=-B,
+\]
+with $2k\times 2k$ Nambu generator $\mathcal{H}=\bigl(\begin{smallmatrix}A&B\\B^\dagger&-A^\top\end{smallmatrix}\bigr)$ and Bogoliubov propagator $W(t)=e^{-i\mathcal{H}t}=\bigl(\begin{smallmatrix}U(t)&V(t)^*\\V(t)&U(t)^*\end{smallmatrix}\bigr)$. Whenever $U(t)$ is invertible, $e^{-iH_{\mathrm{BdG}}t}\ket{0^k}=\alpha(t)\exp(\frac{1}{2}c^\dagger Z(t)c^\dagger)\ket{0^k}$ with skew-symmetric Thouless matrix $Z(t)=-(U(t)^\dagger)^{-1}V(t)^\dagger$ and exact complex amplitude $\alpha(t)=\bra{0^k}e^{-iH_{\mathrm{BdG}}t}\ket{0^k}$ obeying $\alpha(t)^2=\det(U(t)^\dagger)$. Pairwise overlaps obey Robledo's exact Pfaffian identity~\cite{robledo09}:
+\begin{equation}\label{eq:robledo}
+\braket{\psi_a}{\psi_b} = \overline{\alpha_a}\,\alpha_b\,(-1)^{k(k+1)/2}\Pf\!\begin{pmatrix}Z_b & -I_k\\ I_k & Z_a^\dagger\end{pmatrix}.
+\end{equation}
+
+\begin{theorem}[Chart singularity obstruction and adaptive chart-safe $\Spin(2k)$ propagation]\label{thm:spin2k}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Failure of naive fixed-vacuum binary squaring.} On $k=2$ modes with $A=0$, $B=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and $T=\pi$, the exact vacuum amplitude is $\alpha(t)=\cos t$, so $\alpha(\pi)=-1$ while $U(\pi/2)=0$. Consequently, naive $\Spin(2k)$ binary squaring on the fixed Fock-vacuum chart encounters a singular Thouless inverse $U(\pi/2)^{-1}$ at its penultimate squaring step even though the final state $\ket{\psi(\pi)}=-\ket{00}$ has unit vacuum overlap.
+\item \emph{Adaptive pairwise-chart $\Spin(2k)$ algorithm.} Partition $[0,t]$ into $N_s = \lceil 4\|\mathcal{H}\|_F |t|\rceil$ steps of size $\Delta t=t/N_s$ so that $\|\mathcal{H}\Delta t\|_F\le 1/4$ guarantees $\operatorname{Re}(\alpha(\Delta t))>0$ unambiguously. Maintain a reference chart $G\in\Spin(2k)$ (initially $G=I$) and the shifted state $\ket{\chi_m}:=G e^{-iH_{\mathrm{BdG}} m\Delta t}\ket{0^k}$ represented by $(W_\chi,\alpha_\chi)$ with $|\det U_\chi|$ bounded away from zero. At each step, advance $(W_\chi,\alpha_\chi)$ by the conjugated infinitesimal propagator $G W(\Delta t) G^\dagger$ using Robledo composition~\eqref{eq:robledo}; whenever $|\det U_\chi|$ falls below a positive threshold $\tau>0$ (while still nonsingular), select an analytic two-mode pairing rotation $R=\exp\bigl(\sum_{(a,b)}\theta_{ab}(c_a^\dagger c_b^\dagger - c_b c_a)\bigr)$ with exact known vacuum amplitude $\alpha_R=\prod \cos\theta_{ab}$ lifting $|\det U(R W_\chi)|$, update both $W_\chi\leftarrow R W_\chi$ and $G\leftarrow R G$ via~\eqref{eq:robledo}, and recover the final exact amplitude via $\alpha(t)=\braket{G 0^k}{\chi_{N_s}}$ (provided $|\det U_G|$ stays nonsingular, or via recursive chart factorization otherwise). This recovers exact complex phases through intermediate zeros of $\det U(s)$ (building on phase-resolved Gaussian tracking~\cite{dk24}) and powers exact-phase \texttt{Alg Dyson-Spin(2k)} and \texttt{Alg Volterra-Spin(2k)} recurrences.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), $H_{\mathrm{BdG}} = c_0^\dagger c_1^\dagger + c_1 c_0$ acts on $\operatorname{span}\{\ket{00},\ket{11}\}$ as Pauli $X$, so $e^{-iH_{\mathrm{BdG}}t}\ket{00} = \cos(t)\ket{00} - i\sin(t)\ket{11}$, giving $U(t)=\cos(t)I_2$ and $U(\pi/2)=0$ identically.
+
+For~(2), since $G$ is fixed between chart switches, $G W(\Delta t) G^\dagger = \exp(-i (G\mathcal{H}G^\dagger)\Delta t)$ has identical Frobenius norm $\|G\mathcal{H}G^\dagger\Delta t\|_F = \|\mathcal{H}\Delta t\|_F \le 1/4$, ensuring its upper-left block stays close to $I_k$ and its vacuum amplitude $\alpha_{\Delta t,G}$ lies uniquely in the open right half-plane $\operatorname{Re}>0$. At a chart switch triggered at $|\det U_\chi|<\tau$, the Thouless matrix $Z_\chi$ is still finite and well-conditioned ($\tau\gg\varepsilon_{\mathrm{mach}}$), so both Robledo compositions $R\cdot W_\chi$ and $R\cdot G$ preserve the exact $\Spin(2k)$ double-cover sign. Finally, $\braket{0^k}{e^{-iH_{\mathrm{BdG}}t}\ket{0^k}} = \braket{G 0^k}{G e^{-iH_{\mathrm{BdG}}t}\ket{0^k}} = \braket{G 0^k}{\chi_{N_s}}$ by unitarity of $G$. In \texttt{verify.py}, the algorithm recovers $\alpha(\pi)=-1.00000000000003$ (error $3.09\times 10^{-14}$) and $\alpha(\pi/2)=0$ on the singular $k=2$ generator, and matches exact $64\mathrm{D}$ literal Jordan--Wigner BdG evolution on $6$ modes ($t=2.3$) to $5.12\times 10^{-16}$.
+\end{proof}
+
+\section{Conformal, Schur, Nonflat-Block, and Cubic-Slice Barriers}
+
+To calibrate where low-rank, polynomial-approximation, and algebraic-slice compression fail, Theorem~\ref{thm:barriers} collects four sharp barriers and repairs.
+
+\begin{theorem}[Common-disk conformal barrier, Schur reweighting, $6$-qubit $B_6$, and \texttt{Alg CubeZero-3a}]\label{thm:barriers}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Common-disk conformal harmonic-measure barrier.} On the fixed complex disk $D:=\{z\in\C : |z-1/3|\le 2/3\}$, every complex affine shift $S_\alpha(z):=1-\alpha+\alpha z$ ($\alpha\in\C$) satisfies $\max_{z\in D}|S_\alpha(z)| \le R_\alpha := |1 - \frac{2}{3}\alpha| + \frac{2}{3}|\alpha|$. Consequently, any absolutely convergent complex multishift expansion $q(z)=\sum_j a_j\prod_\ell S_{\alpha_{j\ell}}(z)$ with coefficient cost $C:=\sum_j |a_j|\prod_\ell R_{\alpha_{j\ell}}$, normalization $q(0)=1$, and spectral-slit suppression $|q(z)|\le\varepsilon$ on $[\lambda,1]$ ($0<\lambda<1$) must obey
+\begin{equation}\label{eq:conformal-lb}
+C \ge \left(\frac{1}{\varepsilon}\right)^{\frac{\pi}{4\arctan\sqrt{2\lambda/(1+\lambda)}}-1}.
+\end{equation}
+This strictly improves the real-shift limiting constant $5/2$ (which was only the $\lambda\downarrow 0$ limit of $\sup_\alpha (\delta/r)/\lambda = 5/(2+3\lambda)$) and covers arbitrary complex multishift products under this coefficient-cost accounting.
+\item \emph{Literal Schur complement vs.\ reweighted chain condition numbers.} Eliminating an identity path interval of length $d$ in a Dirichlet--Neumann clock Laplacian produces edge conductance $1/d$. On a $128$-edge pinned chain with two defects separated by intervals $(42,1,43,1)$, the original condition number is $\kappa_2\approx 26{,}764.98$, the literal four-block Schur complement (conductances $1/42,1,1/43,1$) has $\kappa_2\approx 455.3421$, the literal two-post-defect Schur complement (conductances $1/43,1/44$) has $\kappa_2\approx 6.78496$, and the uniformly reweighted $(1,1)$ defect chain has $\kappa_2\approx 6.85410$. For imbalanced intervals $(D,1)$, the literal two-edge Schur complement scales as $4D+O(1)$, so a $\Theta(g_T^2)$ bound requires explicit reweighting (which preserves the consistent zero-energy history state).
+\item \emph{Scalable nonflat $6$-qubit block $B_6$ vs.\ retired $4$-qubit block.} Counting mutually compatible affine Fourier support pairs $(b,w)$ grouped by $s=|S_Z(w)|$ via $M_2 = 2^{r-2L}\sum_s C_s/s$ shows that the $4$-qubit four-phase block has $T$-causal rank only $r_T=2$ (with four radical dimensions $(4,4,4,4)$ and $M_2=15$), disqualifying it as a zero-radical scalable witness. In contrast, the $6$-qubit four-phase block $B_6$ achieves $r_T=12=2L$, zero cubic radical on all four layers, exact compatible-pair distribution $C=\{1:1,\,16:56,\,64:4936,\,256:83520\}$, and exact second moment $M_2=3263/8$. Taking $\mathrm{Grover}_3\otimes B_6^{\otimes t}$ on $L=3+6t$ wires yields $r_T=2L$, $\operatorname{rad}_3=0$, and exact second moment $M_2=(155/8)(3263/8)^t$ against causal-rank derivative-Gauss estimation (retaining acceptance gap $121/128$ vs.\ $1/128$).
+\item \emph{Las~Vegas cubic-sum solver \texttt{Alg CubeZero-3a} (adapting Lampert~\cite{lampert24}).} Let $P_3$ be any Boolean cubic on $V=\F^d$ with alternating trilinear third derivative $T$, directional Hessians $M(u):=T(u,\cdot,\cdot)$, and analytic rank $a:=-\log_2 \E_{u\in V}[2^{-\rk M(u)}]$. Sampling a uniform pair $(u,v)$ conditioned on $M(v)u=0$ by rejection, initializing $U=W:=\ker M(v)$, iteratively replacing $U\leftarrow \ker(M(x)|_{U\times U})$ over a basis of $W$, verifying $T|_{U^3}=0$ on every basis triple, taking the lowest-codimension subspace among four independent trials, and summing quadratic Gauss sums over the $2^{\operatorname{codim}(U)}$ cosets of $U$ computes $\sum_{x\in\F^d}(-1)^{P_3(x)}$ \emph{exactly} in expected time $\mathrm{poly}(d)\,2^{3a}$ without knowing $a$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), writing $z=1/3+\frac{2}{3}w$ ($|w|\le 1$) gives $S_\alpha(z)=(1-\frac{2}{3}\alpha)+\frac{2}{3}\alpha w$, so $|S_\alpha(z)|\le R_\alpha$ on $D$, whence $|q(z)|\le C$ on $D$. The M\"obius map $v(z)=2z/(1+z)$ sends $D$ conformally onto the unit disk $\mathbb{D}$, $0\mapsto 0$, and the slit $[\lambda,1]$ onto $[s_0,1]$ with $s_0=2\lambda/(1+\lambda)$. By standard harmonic-measure evaluation on $\mathbb{D}\setminus[s_0,1]$~\cite{ransford95}, $\omega(0,[s_0,1],\mathbb{D}\setminus[s_0,1]) = \frac{4}{\pi}\arctan\sqrt{s_0}$. Applying the two-constants theorem to $\log|q\circ v^{-1}|$ gives $0 = \log|q(0)| \le \omega\log\varepsilon + (1-\omega)\log C$, yielding~\eqref{eq:conformal-lb}.
+
+Parts~(2) and~(3) follow by exact Laplacian Schur-complement algebra and exact integer compatible-pair enumeration verified in \texttt{verify.py}.
+
+For~(4), we follow Lampert's trilinear rank argument~\cite{lampert24} adapted to the common-space alternating tensor $T$. Rejection sampling $(u,v)$ with $M(v)u=0$ succeeds with probability $\E_v[2^{-\rk M(v)}]=2^{-a}$ (expected $2^a$ trials). Crucially, for any alternating bilinear forms $A=M(u)|_U$ and $B=M(x)|_U$ on $U$,
+\[
+\rk A + \rk(A+B) \ge \rk B + 2\rk(A|_{\ker B}):
+\]
+choosing a maximal nonsingular subspace $K_0\subseteq\ker B$ for $A$ (of dimension $d_0=\rk(A|_{\ker B})$) and complementing by its $A$-orthogonal subspace $U'=K_0^{\perp_A}$ decomposes $A=A|_{K_0}\oplus A|_{U'}$ while $B$ vanishes on $K_0$ (so $B=0\oplus B|_{U'}$); applying rank subadditivity $\rk(A|_{U'})+\rk(A|_{U'}+B|_{U'})\ge \rk(B|_{U'})$ and adding $2d_0$ gives the inequality. Since replacing $U$ by $\ker B$ decreases $\dim U$ by $\rk B$ and replaces $\rk(M(u)|_U)$ by $\rk(M(u)|_{\ker B})$, averaging over $u\in W$ (where $u$ and $u+x$ are identically distributed for $x\in W$) telescopes across the basis sweep to $\operatorname{codim}(U) \le \rk M(v) + 2\,\E_{u\in W}[\rk M(u)]$. Under the conditioned distribution on $(u,v)$, the marginal of $v$ has weight proportional to $2^{-\rk M(v)}$ and $u$ is uniform on $\ker M(v)$, so $\E[2^{\rk M(v)}]=\E[2^{\rk M(u)}]=2^a$. By Jensen's and H\"older's inequalities, $\E[2^{\operatorname{codim}(U)/3}]\le 2^a$. Taking the minimum codimension $c_{\min}$ over four independent candidates obeys $\Pr[c_{\min}>3a+t]\le 2^{-4t/3}$, so $\E[2^{c_{\min}}]=O(2^{3a})$. Because $U\subseteq W$ and $M(x)|_{U\times U}=0$ for every $x\in W$, $T|_{U^3}=0$ holds identically (explicitly certified on all basis triples, repairing the heuristic bug that returned $8$ instead of $6$ on $P(x,y,z)=xyz$).
+\end{proof}
+
+\section{Gaussian Parity-Cycle Replacement and Pfaffian Rank Elimination}
+
+Finally, we analyze an exact matchgate-based route to simulating universal Clifford+$\mathrm{CZ}$ circuits in fermionic encoding, establishing both an exact variance obstruction for independent local sign sampling and an exact Pfaffian rank-elimination rule with a concrete rank-$4$ falsifier.
+
+\begin{theorem}[Gaussian $\mathrm{CZ}$ replacement, $3^b$ falsifier, rank-$\le 3$ Pfaffian elimination, and rank-$4$ wall]\label{thm:pfaffian-elim}
+Encode each logical wire using two fermionic modes with even-parity logical basis $\{\ket{00},\ket{11}\}$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Full-rank Gaussian $\mathrm{CZ}$ split and cycle-space variance.} On two adjacent active modes, $\mathrm{CZ}$ has even/odd parity blocks $D_e=\operatorname{diag}(1,-1)$ and $D_o=I_2$. Setting
+\[
+C_e := \begin{pmatrix}0 & -1-i\\ 1 & 0\end{pmatrix}, \qquad C_o := \begin{pmatrix}0 & 1-i\\ 1 & 0\end{pmatrix}, \qquad G_\pm := D \pm C,
+\]
+both $G_+$ and $G_-$ satisfy $\det(G_\pm|_e)=\det(G_\pm|_o)=i$ (invertible nonunitary Gaussian matchgates~\cite{jm08}) with $\frac{1}{2}(G_+ + G_-)=\mathrm{CZ}$. Replacing each edge $e$ of the interaction multigraph $\mathcal{G}=(V,E)$ (incidence matrix $\partial$) independently by $G_{\sigma_e}$ ($\sigma_e\in\{\pm 1\}$ Rademacher) yields an amplitude random variable $X(\sigma)=\sum_{F\in\ker\partial} A_F\prod_{e\in F}\sigma_e$ with exact mean $A_\emptyset$ and exact second moment
+\begin{equation}\label{eq:cycle-var}
+\E[|X|^2] = \sum_{F\in\ker\partial} |A_F|^2, \qquad \operatorname{Var}(X) = \sum_{F\in\ker\partial\setminus\{\emptyset\}} |A_F|^2.
+\end{equation}
+On $b$ disjoint pairs of consecutive $\mathrm{CZ}$ gates acting on vacuum $\ket{00}$, each pair produces $X_1=1+(-1-i)\sigma_1\sigma_2$, giving exact $\E[|X|^2]=3^b$, $\operatorname{Var}(X)=3^b-1$, and real-part second moment $\frac{1}{2}(3^b+\operatorname{Re}(1+2i)^b)$---refuting polynomial variance for independent local sign sampling.
+\item \emph{Joint four-Majorana parity-projector Pfaffian and rank-$\le 3$ elimination rule.} Let $\beta=|E|-|V|+c(\mathcal{G})$ be the cycle-space dimension. Starting from all-$G_+$ replacements and inserting $(I+P_v)/2$ (where $P_v=-\gamma_{v1}\gamma_{v2}\gamma_{v3}\gamma_{v4}$ is the local wire parity) at $\beta$ independent inter-contact links gives, for nonzero reference amplitude $A_0$ and time-ordered Majorana Wick matrix $K$,
+\begin{equation}\label{eq:pf-sum}
+A = \frac{A_0}{2^\beta}\sum_{S\subseteq[\beta]}(-1)^{|S|}\Pf(K_{\bigcup_{j\in S} Q_j}),
+\end{equation}
+where each packet $Q_j$ consists of four Majorana legs. Whenever a four-leg packet $Q$ satisfies $\rk(K_{Q,\overline{Q}})\le 3$, there exists $S\in\mathrm{SL}(4,\C)$ on $Q$ decoupling the first transformed leg externally and pairing it uniquely internally with leg $2$ of weight $\lambda$, so that for \emph{every} external even subset $I\subseteq\overline{Q}$,
+\begin{equation}\label{eq:rank3-elim}
+\Pf(K_{I\cup Q}) = \lambda\,\Pf(K'_{I\cup\{3,4\}}),
+\end{equation}
+reducing an optional four-leg packet to an optional two-leg pair. Moreover, any $m$ optional pairs with weights $w_1,\dots,w_m$ sum simultaneously in one single $2m\times 2m$ Pfaffian:
+\begin{equation}\label{eq:single-pf}
+\sum_{S\subseteq[m]}\left(\prod_{j\in S} w_j\right)\Pf(K_{\bigcup_{j\in S} P_j}) = \Pf(E + D_w K D_w^\top),
+\end{equation}
+where $E=\bigoplus_{p=1}^m\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$ and $D_w=\operatorname{diag}(w_1,1,\dots,w_m,1)$. If only $b$ irreducible four-leg packets remain, exact evaluation takes $\mathrm{poly}(g)\,2^b$ time.
+\item \emph{Rank-$4/4$ falsifier.} On two logical $\ket{+}$ wires ($4$ modes, $\ket{++}=\frac{1}{2}(\ket{0000}+\ket{0011}+\ket{1100}+\ket{1111})$) with three consecutive $\mathrm{CZ}$ contacts ($\beta=2$, target amplitude $1/2$), every one of the four choices of endpoint wires $(v_1,v_2)\in\{0,1\}^2$ for the two parity links satisfies~\eqref{eq:pf-sum} identically ($A=1/2$) while exhibiting a full-rank $4\times 4$ cross-block $K_{Q_1,Q_2}$ with exact scaled Gaussian-integer determinant $\det(4A_0 K_{Q_1,Q_2})=6144+1792i\neq 0$. Thus universal automatic rank-$\le 3$ elimination fails.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), direct evaluation gives $\det(G_\pm|_e)=(1)(-1)-(\mp(1+i))(\pm 1)=-1+(1+i)=i$ and $\det(G_\pm|_o)=1-(\pm(1-i))(\pm 1)=1-(1-i)=i$, verifying the equal-determinant matchgate condition~\cite{jm08}. Because $C$ flips both endpoint wire parities, a term $\prod_{e\in F} C_e$ maps the even-parity code space to itself iff every vertex has even degree in $F$, i.e., $F\in\ker\partial$. Independence of $\{\sigma_e\}$ gives~\eqref{eq:cycle-var}. For two consecutive $\mathrm{CZ}$s on $\ket{00}$, $(G_{\sigma_2}G_{\sigma_1})_{00,00}=1+\sigma_1\sigma_2(-1-i)$, whose squared modulus averages to $1+|-1-i|^2=3$, giving $3^b$ for $b$ disjoint pairs.
+
+For~(2), inserting $P_v$ between contacts conjugates the prefix of contacts on wire $v$ between $G_+$ and $G_-$, so averaging over $\beta$ linearly independent cycle-basis link parities reproduces the uniform average over $\ker\partial$ and yields~\eqref{eq:pf-sum} by Wick's theorem. When $\rk(K_{Q,\overline{Q}})\le 3$, choose a nonzero row $v_0\in\C^4$ with $v_0 K_{Q,\overline{Q}}=0$, complete to $S_1\in\mathrm{SL}(4,\C)$ with first row $v_0$, permute the largest internal partner of leg~$1$ into slot~$2$ by a determinant-$1$ signed swap $S_2$, and clear slots $(1,3)$ and $(1,4)$ by unitriangular elimination $S_3$. Setting $S=S_3 S_2 S_1\in\mathrm{SL}(4,\C)$ preserves $\Pf(K_{I\cup Q})=\det(S)\Pf(K_{I\cup Q})=\Pf((I\oplus S)K_{I\cup Q}(I\oplus S)^\top)$ and leaves leg~$1$ coupled solely to leg~$2$ with weight $\lambda$, immediately yielding~\eqref{eq:rank3-elim} by Laplace expansion along row~$1$. For~\eqref{eq:single-pf}, expanding $\Pf(E+D_w K D_w^\top)$ over which pairs $p\notin S$ select the $2\times 2$ block $E_p$ (contributing $\Pf(E_p)=+1$) versus the remaining pairs $p\in S$ contracted through $D_w K D_w^\top$ (each multiplying by $w_p\cdot 1=w_p$) yields the exact subset sum.
+
+Part~(3) is verified directly on the $16\times 16$ four-mode Jordan--Wigner representation across all four link choices $(v_1,v_2)\in\{0,1\}^2$ in \texttt{verify.py}.
+\end{proof}
+
+\section{Explicit Scope and Non-Claims}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Ordinary $\BPP$ versus $\BQP$ remains strictly open.} Every classical polynomial-time simulation algorithm in Theorems~\ref{thm:ch-dyson}--\ref{thm:spin2k} requires bounded non-free perturbation rank $s=\mathrm{poly}(k)$ (or codimension $O(\log k)$) together with exact-phase free-group overlaps; generic local non-Clifford or Hubbard interactions have rank $\Theta(2^k)$ and remain outside these tractable regimes. Similarly, Theorems~\ref{thm:barriers} and~\ref{thm:pfaffian-elim} establish barriers against specific approximation, sampling, or elimination schemes, not unconditional circuit lower bounds against $\BPP$.
+\item \textbf{Verification boundaries.} In \texttt{verify.py}, the $6$-qubit $B_6$ compatible-pair distribution, \texttt{Alg CubeZero-3a} checks, and the $4$-mode $3$-$\mathrm{CZ}$ determinant are checked in exact integer/rational or high-precision arithmetic (as documented in the script), whereas continuous-time Volterra, $\mathrm{CH}$-form, $\Spin(2k)$, and Pfaffian-elimination cross-checks use standard IEEE-754 double precision; general all-$k$, asymptotic, and expected-time claims rest on the analytic proofs above.
+\item \textbf{Informal AI-assisted preprint status.} Proofs, exposition, and executable checks were developed with AI assistance. This package is not Lean-formalized and has not undergone external human peer review.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{bbccgh19}
+S.~Bravyi, D.~Browne, P.~Calpin, E.~Campbell, D.~Gosset, and M.~Howard,
+\emph{Simulation of quantum circuits by low-rank stabilizer decompositions},
+Quantum \textbf{3} (2019), 181, \href{https://arxiv.org/abs/1808.00128}{arXiv:1808.00128}.
+
+\bibitem{dk24}
+B.~Dias and R.~K\"onig,
+\emph{Classical simulation of non-Gaussian fermionic circuits},
+Quantum \textbf{8} (2024), 1350, \href{https://arxiv.org/abs/2307.12912}{arXiv:2307.12912}.
+
+\bibitem{hhl09}
+A.~W.~Harrow, A.~Hassidim, and S.~Lloyd,
+\emph{Quantum algorithm for linear systems of equations},
+Phys.\ Rev.\ Lett.\ \textbf{103} (2009), 150502, \href{https://arxiv.org/abs/0811.3171}{arXiv:0811.3171}.
+
+\bibitem{jm08}
+R.~Jozsa and A.~Miyake,
+\emph{Matchgates and classical simulation of quantum circuits},
+Proc.\ R.\ Soc.\ A \textbf{464} (2008), 3089--3106, \href{https://arxiv.org/abs/0804.4050}{arXiv:0804.4050}.
+
+\bibitem{lampert24}
+A.~Lampert,
+\emph{Slice rank and analytic rank for trilinear forms},
+preprint (2024), \href{https://arxiv.org/abs/2404.19704}{arXiv:2404.19704}.
+
+\bibitem{ransford95}
+T.~Ransford,
+\emph{Potential Theory in the Complex Plane},
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem{robledo09}
+L.~M.~Robledo,
+\emph{Sign of the overlap of Hartree--Fock--Bogoliubov wave functions},
+Phys.\ Rev.\ C \textbf{79} (2009), 021302(R), \href{https://arxiv.org/abs/0811.3312}{arXiv:0811.3312}.
+
+\bibitem{td02}
+B.~M.~Terhal and D.~P.~DiVincenzo,
+\emph{Classical simulation of noninteracting-fermion quantum circuits},
+Phys.\ Rev.\ A \textbf{65} (2002), 032325, \href{https://arxiv.org/abs/quant-ph/0108010}{arXiv:quant-ph/0108010}.
+
+\end{thebibliography}
+
+\end{document}

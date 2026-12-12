@@ -1,0 +1,51 @@
+{
+  "title": "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Chart-Safe Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>We present a unified exact-phase subspace-compression framework for bounded-rank non-free perturbations interleaved with Clifford circuits, passive fermionic U(k) dynamics, and non-particle-conserving Spin(2k) Bogoliubov-de Gennes evolutions, paired with sharp conformal, algebraic, and Pfaffian-elimination barriers. Specifically: (1) exact-phase CH-form Volterra-Dyson recurrences and Gram compression for frustrated non-commuting stabilizer-projector Hamiltonians (long-time evolution via phi_1(-itM) and exact HHL inversion under conditioning hypotheses); (2) passive U(k) Slater-determinant discrete and continuous Duhamel-Volterra collapse paired with a certified piecewise-cubic Hermite Schrodinger residual error bound catching a T=32 norm-preserving false pass; (3) adaptive chart-safe Spin(2k) Robledo-Pfaffian propagation resolving intermediate U(pi/2)=0 Thouless singularities; (4) common-disk conformal harmonic-measure lower bounds on D={|z-1/3| &lt;= 2/3} covering complex multishift products, literal Schur-complement vs. reweighted-chain condition numbers, the exact 6-qubit nonflat block B_6 (r_T=12, M_2=3263/8), and a Las Vegas cubic-sum solver Alg CubeZero-3a (expected poly(d) 2^{3a} time adapting Lampert 2024); and (5) full-rank two-mode Gaussian matchgate CZ splitting (G_+- = D +- C, det=i), the exact cycle-space variance identity and 3^b falsifier, exact rank-&lt;=3 four-leg-to-pair Pfaffian elimination and single-Pfaffian optional-pair contraction, and an explicit 4-mode 3-CZ rank-4/4 falsifier (scaled determinant 6144+1792i).</p><p>Ordinary BPP versus BQP remains strictly open. Every tractable simulation algorithm requires bounded non-free perturbation rank and exact-phase free-group overlaps. This is an informal AI-assisted mathematical preprint with executable pure-Python checks, not Lean certification or human peer review.</p>",
+  "creators": [
+    {
+      "name": "Fredriksen, Daniel",
+      "affiliation": "Quantyra Inc.",
+      "orcid": "0009-0002-9123-7435"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "version": "0.9.0-draft",
+  "keywords": [
+    "quantum circuit simulation",
+    "Volterra-Dyson",
+    "CH-form",
+    "fermionic linear optics",
+    "Bogoliubov-de Gennes",
+    "Pfaffian elimination"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.48550/arXiv.1808.00128",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.2307.12912",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.0804.4050",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.0811.3312",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.2404.19704",
+      "scheme": "doi",
+      "relation": "references"
+    }
+  ],
+  "publication_date": "2026-12-12"
+}
