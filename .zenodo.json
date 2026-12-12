@@ -2,7 +2,7 @@
   "title": "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Singularity-Free Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "<p>We present exact-phase subspace-compression identities and classical simulation algorithms for bounded-rank non-free perturbations interleaved with Clifford circuits, passive fermionic U(k) dynamics, and non-particle-conserving Spin(2k) Bogoliubov-de Gennes evolutions, paired with five concrete conformal, spectral, algebraic, and Pfaffian-elimination barriers. Specifically: (1) exact-phase CH-form Volterra-Dyson recurrences in O((M+1)(c_C k + h_C k^2 + (M+1)k^2)) field operations and Gram-matrix compression for frustrated stabilizer-projector Hamiltonians via HS=SM_H (long-time evolution via the entire block exponential phi_1(-itM_H) and compressed unnormalized shifted linear solutions via Sherman-Morrison-Woodbury push-through, compared with HHL); (2) passive U(k) Slater-determinant discrete and continuous Duhamel-Volterra collapse distinguishing separately extrapolated squared norms from the squared norm of an extrapolated amplitude on a T=32 scalar aliasing witness, paired with an exact degree-6 Cauchy-Schwarz Hermite Schrodinger residual bound; (3) a singularity-free Majorana-Schur single-Pfaffian formula for arbitrary m-factor Spin(2k) vacuum amplitudes eliminating Thouless inversions, time stepping, and branch-cut ambiguities; (4) common-disk conformal harmonic-measure lower bounds on D={|z-1/3| &lt;= 2/3} for complex multishift expansions, literal Schur-complement vs. reweighted-chain condition numbers, a self-contained exact Z[zeta_8] integer verification of the 6-qubit nonflat block B_6 (r_T=12, zero cubic radical on all four layers, M_2=3263/8) with tensor-product multiplicativity, and a Las Vegas cubic-sum solver Alg CubeZero-3a (expected poly(d) 2^{3a} time adapting Lampert 2024); and (5) full-rank nonunitary two-mode Gaussian matchgate CZ splitting (G_+- = D +- C, parity-block determinants i, full determinant -1) under Gaussian boundary-state and Gaussian single-wire hypotheses, the exact cycle-space variance identity and 3^b second-moment falsifier, dual cycle-space parity projection, exact rank-&lt;=3 four-leg-to-pair Pfaffian elimination (including the zero-pivot branch) and single-Pfaffian optional-pair contraction, and an exact Z[i] 4-mode 3-CZ rank-4/4 falsifier (4A_0=8-6i, det=6144+1792i).</p><p>Ordinary BPP versus BQP remains strictly open. The bounded-rank simulation methods analyzed here require polynomial departure rank and exact-phase free-group overlap access. This is an informal AI-assisted mathematical preprint with executable pure-Python checks, not Lean certification or human peer review.</p>",
+  "description": "<p>We present exact-phase subspace-compression identities and classical simulation algorithms for bounded-rank non-free perturbations interleaved with Clifford circuits, passive fermionic U(k) dynamics, and non-particle-conserving Spin(2k) Bogoliubov-de Gennes evolutions, paired with concrete conformal, spectral, algebraic, and Pfaffian-elimination obstructions. Specifically: (1) exact-phase CH-form Volterra-Dyson recurrences in O((M+1)(c_C k + h_C k^2 + (M+1)k^2)) field operations and Gram-matrix compression for frustrated stabilizer-projector Hamiltonians via HS=SM_H (long-time evolution via the entire block exponential phi_1(-itM_H) and compressed unnormalized shifted linear solutions via Sherman-Morrison-Woodbury push-through, contrasted with HHL; this classical identity does not execute HHL or claim a general dequantization of quantum linear systems); (2) passive U(k) Slater-determinant discrete and continuous Duhamel-Volterra collapse distinguishing separately extrapolated squared norms from the squared norm of an extrapolated amplitude on a T=32 scalar aliasing witness, paired with an exact degree-6 Cauchy-Schwarz Hermite Schrodinger residual bound; (3) a standalone weighted optional-pair Pfaffian lemma and direct Majorana-Schur single-Pfaffian packaging for arbitrary m-factor Spin(2k) vacuum amplitudes &lt;0^k|W^(1)...W^(m)|0^k&gt; eliminating Thouless inversions, time stepping, and branch-cut ambiguities (calibrated against Robledo 2009, Bertsch-Robledo 2012, Avez-Bender 2012, Wimmer 2012, and Bravyi 2005 Sec. V Theorem 1); (4) common-disk conformal harmonic-measure lower bounds on D={|z-1/3| &lt;= 2/3} for complex multishift expansions, literal Schur-complement vs. reweighted-chain condition numbers, a self-contained exact Z[zeta_8] integer verification of the 6-qubit nonflat block B_6 (r_T=12, zero cubic radical on all four layers, certified combinatorial second-moment statistic M_2=3263/8) with tensor-product multiplicativity, and a self-contained Las Vegas cubic-sum solver Alg CubeZero-3a in expected poly(d) 2^{3a} time; and (5) full-rank nonunitary two-mode Gaussian matchgate CZ splitting (G_+- = D +- C, parity-block determinants i, full determinant -1) under wire-wise even-parity Gaussian boundary-state and parity-preserving Gaussian single-wire hypotheses, the exact cycle-space variance identity and 3^b second-moment falsifier, dual cycle-space parity projection, exact rank-&lt;=3 four-leg-to-pair Pfaffian elimination (including the zero-pivot branch) and single-Pfaffian optional-pair contraction, and an exact Z[i] 4-mode 3-CZ rank-4/4 falsifier (4A_ref=8-6i, det=6144+1792i).</p><p>Ordinary BPP versus BQP remains strictly open. The bounded-rank simulation methods analyzed here require polynomial departure rank and exact-phase free-group overlap access. This is an informal AI-assisted mathematical preprint with executable pure-Python checks, not Lean certification or human peer review.</p>",
   "creators": [
     {
       "name": "Fredriksen, Daniel",
@@ -42,12 +42,67 @@
       "relation": "references"
     },
     {
+      "identifier": "10.48550/arXiv.0811.3171",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
       "identifier": "10.48550/arXiv.0901.3213",
       "scheme": "doi",
       "relation": "references"
     },
     {
+      "identifier": "10.48550/arXiv.1102.3440",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1108.5479",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1109.2078",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1112.2184",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1609.00735",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.2102.03659",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
       "identifier": "10.48550/arXiv.2404.19704",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.19086/da.145198",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.quant-ph/0108010",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.quant-ph/0403031",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.quant-ph/0404180",
       "scheme": "doi",
       "relation": "references"
     }

@@ -23,32 +23,36 @@ Checks performed (categorized by arithmetic exactness):
      G_+- = D +- C (each 2x2 parity block has exact det = i, full 4x4 det = -1), exact
      Fraction second moments E[|X|^2] = 3^b (b=1,2,3) and Var(X) = 3^b - 1, and exact Z[i]
      24-term Leibniz determinant verification of the 4-mode 3-CZ rank-4/4 falsifier across
-     all 4/4 wire choices: exact 4*A_0 = 8 - 6i and det(4*A_0*K_{Q1,Q2}) = 6144 + 1792i.
+     all 4/4 wire choices: exact 4*A_ref = 8 - 6i and det(4*A_ref*K_{Q1,Q2}) = 6144 + 1792i.
 
 2. Double-precision IEEE-754 numerical audits and regression tests:
    - Theorem 1: Non-trivial 6-qubit (64D) dense statevector cross-checks for `Alg Dyson-CkZ`
      (asserting nonzero perturbed amplitude strictly differing from the unperturbed Clifford
-     amplitude), frustrated s=8 stabilizer-projector evolution e^{-iHt} (t=5.0), singular/
-     duplicate-projector Gram evolution, and shifted linear solve (H + 2.5 I)^{-1}; live
-     60-qubit (2^{60}) active-perturbation 20-layer echo (verifying nonzero forward support
-     amplitudes and non-trivial phase dependence) and distinct-Clifford s=12 Gram evolution
-     (t=100.0) & shifted-inverse residual.
+     amplitude), frustrated s=8 stabilizer-projector evolution e^{-iHt} (t=5.0) on a rank-6/8
+     singular Gram matrix containing BOTH a literal duplicate stabilizer AND a non-duplicate
+     linear-combination triple (V|0^6>, V X_0|0^6>, V H_0|0^6>), and shifted linear solve
+     (H + 2.5 I)^{-1}; live 60-qubit (2^{60}) active-perturbation 20-layer echo (verifying
+     nonzero forward support amplitudes and non-trivial phase dependence) and distinct-Clifford
+     s=12 Gram evolution (t=100.0) & shifted-inverse residual.
    - Theorem 2: 6-mode (20D wedge-3 sector) discrete `Alg Dyson-FLO` and full 64D Jordan-Wigner
      continuous `Alg Volterra-FLO` audits; T=32 scalar example distinguishing separately
      extrapolated squared norm (1.0) from extrapolated-amplitude norm squared (2.4803) and
      amplitude error (2.4858); exact degree-6 4-point Gauss-Legendre Cauchy-Schwarz Hermite
      Schrodinger residual upper bound (and analytic scalar residual) at N=32 and N=1024;
-     live 40-mode half-filling (C(40,20) = 1.38e11) discrete `Alg Dyson-FLO` echo.
+     live 40-mode half-filling (C(40,20) = 1.38e11) active-perturbation 8-layer `Alg Dyson-FLO`
+     echo (verifying every forward projector overlap >= 0.25 and |a_yes - a_broken| > 0.25).
    - Theorem 3: Reproduction of the 2-mode U(pi/2)=0 Thouless binary-squaring crash;
      exact-phase singularity-free Majorana-Schur single-Pfaffian propagator verified on:
        * k=2 pairing singularity (t=pi/2 -> 0, t=pi -> -1),
        * k=6 random full BdG evolution (t=2.3) AND 4-layer discrete `Alg Dyson-Spin(2k)`
          against full 64D literal Jordan-Wigner statevectors,
        * k=12 cross-half pairing regression B_{j,j+6}=1 (t=1.1, pi/2, pi),
-       * k=64 A=I_k negative-real-part regression (t=1/16, alpha = exp(2i), Re < 0).
+       * k=64 A=I_k negative-real-part regression (t=1/16, alpha = exp(2i), Re < 0),
+       * k=1 tiny-generator scale-invariance regression H = 1e-13 * I_1, t = 2e13 (alpha = exp(i)).
    - Theorem 4(1,2): Common-disk D={|z-1/3|<=2/3} affine bound across 50 complex shifts and
-     harmonic-measure comparisons; T=128 path-Laplacian condition-number table (original
-     26,764.98, 4-block Schur 455.3421, 2-post-defect 6.78496, reweighted (1,1) 6.85410).
+     closed-form harmonic-measure exponent comparisons; T=128 path-Laplacian condition-number
+     table (closed-form original 26,764.98; Jacobi eigenvalues for 4-block Schur 455.3421,
+     2-post-defect 6.78496, and reweighted (1,1) 6.85410).
    - Theorem 5(2): Rank-<=3 4-leg-to-pair Pfaffian elimination (128/128 even external subsets,
      plus zero-pivot and empty-external regression tests) and single-Pfaffian optional-pair
      contraction (m=5, 32 subsets, plus m=0 empty-set convention).
@@ -1262,19 +1266,50 @@ def main():
     dense_apply_clif(n6, sv_free, clifs_6[8])
     # Pick a detector x_out where perturbed and unperturbed amplitudes differ significantly:
     x_out6 = max(range(64), key=lambda x: abs(sv_pert[x] - sv_free[x]))
-    assert abs(sv_pert[x_out6]) > 1e-2 and abs(sv_pert[x_out6] - sv_free[x_out6]) > 1e-2
+    shift_ckz6 = abs(sv_pert[x_out6] - sv_free[x_out6])
+    assert abs(sv_pert[x_out6]) > 1e-2 and shift_ckz6 > 1e-2
     amp_ch, _ = alg_dyson_ckz_exact_p(n6, clifs_6, projs_6, 0, x_out6)
     err_ckz6 = abs(amp_ch - sv_pert[x_out6])
     assert err_ckz6 < 1e-13
 
-    # 1b. 6q (64D) frustrated non-commuting s=8 stabilizer-projector H (+ duplicate/singular Gram test!):
+    # 1b. 6q (64D) frustrated non-commuting s=8 stabilizer-projector H with rank-6/8 singular Gram matrix
+    # containing BOTH a literal duplicate stabilizer AND a non-duplicate linear-combination triple
+    # (V|0^6>, V X_0|0^6>, V H_0|0^6>, where X_0 = H_0 S_0^2 H_0 and V H_0|0^6> = (V|0^6> + V X_0|0^6>)/sqrt(2)):
     s6 = 8
-    stab_c6 = [random_clif_block(n6, 20, rng) for _ in range(s6 - 1)]
-    stab_c6.append(stab_c6[0][:])  # include duplicate stabilizer so Gram matrix is SINGULAR!
+    base_v6 = random_clif_block(n6, 20, rng)
+    stab_c6 = [
+        base_v6[:],
+        base_v6[:],  # literal duplicate (rank drop #1)
+        [("H", 0), ("S", 0), ("S", 0), ("H", 0)] + base_v6[:],  # V X_0 |0^6>
+        [("H", 0)] + base_v6[:],                                 # V H_0 |0^6> = (V|0^6> + V X_0|0^6>)/sqrt(2) (rank drop #2)
+    ] + [random_clif_block(n6, 20, rng) for _ in range(s6 - 4)]
     lams6 = [rng.uniform(-1.5, 1.5) for _ in range(s6)]
     psi_c6 = random_clif_block(n6, 15, rng)
     G6 = [[1.0 + 0j if a == b else stab_inner_product(n6, stab_c6[a], stab_c6[b]) for b in range(s6)] for a in range(s6)]
     assert abs(det_complex(G6)) < 1e-12  # confirm singular Gram matrix!
+    # Verify exact rank == s6 - 2 = 6 via Gaussian elimination with complete pivoting on G6:
+    G6_tmp = [row[:] for row in G6]
+    rank_g6 = 0
+    for col in range(s6):
+        pr, pc, best = col, col, 0.0
+        for r_i in range(col, s6):
+            for c_i in range(col, s6):
+                if abs(G6_tmp[r_i][c_i]) > best:
+                    best, pr, pc = abs(G6_tmp[r_i][c_i]), r_i, c_i
+        if best < 1e-10:
+            break
+        rank_g6 += 1
+        G6_tmp[col], G6_tmp[pr] = G6_tmp[pr], G6_tmp[col]
+        for r_i in range(s6):
+            G6_tmp[r_i][col], G6_tmp[r_i][pc] = G6_tmp[r_i][pc], G6_tmp[r_i][col]
+        piv = G6_tmp[col][col]
+        for r_i in range(col + 1, s6):
+            fac = G6_tmp[r_i][col] / piv
+            for c_i in range(col, s6):
+                G6_tmp[r_i][c_i] -= fac * G6_tmp[col][c_i]
+    assert rank_g6 == s6 - 2, f"Expected rank {s6 - 2}, got {rank_g6}"
+    # Verify the non-duplicate linear-combination triple has distinct states (all pairwise |overlap| < 1):
+    assert abs(G6[0][2]) < 1e-12 and abs(abs(G6[0][3]) - 2.0 ** -0.5) < 1e-12 and abs(abs(G6[2][3]) - 2.0 ** -0.5) < 1e-12
     M6 = [[lams6[a] * G6[a][b] for b in range(s6)] for a in range(s6)]
     u_in6 = [stab_inner_product(n6, stab_c6[a], psi_c6) for a in range(s6)]
     vecs6 = []
@@ -1356,7 +1391,7 @@ def main():
     res_c60 = [2.0 * lams60[a] * u60[a] + mat_vec(M60, c_hhl60)[a] + 0.5 * c_hhl60[a] for a in range(s60)]
     res60 = math.sqrt(max(0.0, vec_dot(res_c60, mat_vec(G60, res_c60)).real))
     assert abs(norm60_sq - 1.0) < 1e-11 and res60 < 1e-13
-    print(f"  * 6q (64D) active audits (singular Gram): Dyson-CkZ err={err_ckz6:.2e} | exp(-iH*5) err={err_ev6:.2e} | shifted-inv err={err_hhl6:.2e}")
+    print(f"  * 6q (64D) active audits (rank-{rank_g6}/{s6} singular Gram): Dyson-CkZ err={err_ckz6:.2e} (shift={shift_ckz6:.6f}) | exp(-iH*5) err={err_ev6:.2e} | shifted-inv err={err_hhl6:.2e}")
     print(f"  * Live 60q active echo: |a_yes-1|={abs(a_yes-1):.2e} (|a_yes-a_unphased|={abs(a_yes-a_broken):.3f}) | t=100 |norm^2-1|={abs(norm60_sq-1):.2e}, res={res60:.2e}")
 
     # -------------------------------------------------------------------------
@@ -1474,14 +1509,35 @@ def main():
     k40 = 40
     V40 = [random_unitary_givens(k40, 60, rng) for _ in range(4)]
     F40 = basis_frame(k40, tuple(range(20)))
-    ref40 = [(rng.uniform(0.4, 2.5), [basis_frame(k40, tuple(range(i, i + 20)))]) for i in range(4)]
+    # Engineer genuinely active 40-mode half-filling Slater frames along the cumulative forward trajectory:
+    # applying a non-trivial 2-mode Givens tilt (angle ~ 0.9 rad) to U_cum |F40> guarantees every forward
+    # projector overlap has magnitude >= 0.25 (non-vacuous superposition) while all 40 modes are fully mixed!
+    U40_cum = mat_eye(k40)
+    ref40 = []
+    ov40_fwd = []
+    for r in range(4):
+        U40_cum = cmat_mul(V40[r], U40_cum)
+        tilt = mat_eye(k40)
+        a_m, b_m = (5 * r) % 20, 20 + (7 * r) % 20
+        th_t = 0.85 + 0.12 * r
+        c_t, s_t = math.cos(th_t), math.sin(th_t)
+        tilt[a_m][a_m] = c_t + 0j; tilt[a_m][b_m] = -s_t + 0j
+        tilt[b_m][a_m] = s_t + 0j; tilt[b_m][b_m] = c_t + 0j
+        F_act = cmat_mul(U40_cum, cmat_mul(tilt, F40))
+        ov = abs(slater_overlap(F_act, U40_cum, F40))
+        assert 0.25 <= ov <= 0.85, f"Expected active overlap in [0.25, 0.85], got {ov}"
+        ov40_fwd.append(ov)
+        ref40.append((rng.uniform(1.1, 2.3), [F_act]))
     V40_echo = V40 + [mat_eye(k40)] + [cmat_dagger(V) for V in reversed(V40)]
     ref40_echo = ref40 + [(-th, frms) for th, frms in reversed(ref40)]
+    ref40_broken = ref40 + [(0.0, frms) for _, frms in reversed(ref40)]
     a40_yes = alg_dyson_flo(V40_echo, ref40_echo, F40, F40)
-    assert abs(abs(a40_yes) ** 2 - 1.0) < 1e-12
+    a40_broken = alg_dyson_flo(V40_echo, ref40_broken, F40, F40)
+    shift40 = abs(a40_yes - a40_broken)
+    assert abs(a40_yes - (1.0 + 0j)) < 1e-12 and shift40 > 0.25, f"40q echo shift too small: {shift40}"
     print(f"  * 6q audits: Dyson-FLO (20D wedge-3) err={err_flo6:.2e} | Volterra-FLO (64D JW) err={err_v6:.2e}")
     print(f"  * T=32 scalar: sep norm_R={nR_sep:.12f}, |v_R|^2={vR_norm2:.4f}, Romberg err={amp_err_romb:.4f}; N=32 err={err_bad:.4f} <= L1={l1_bad:.4f} <= CS={cs_bad:.4f}; N=1024 err={err_good:.5f} <= CS={cs_good:.5f}")
-    print(f"  * Live 40q half-filling (C(40,20)=1.38e11) 8-layer Dyson-FLO echo: |YES-1|={abs(abs(a40_yes)**2-1):.2e}")
+    print(f"  * Live 40q half-filling (C(40,20)=1.38e11) active 8-layer Dyson-FLO echo: |a_yes-1|={abs(a40_yes-1):.2e} (|a_yes-a_unphased|={shift40:.4f}, min_fwd_ov={min(ov40_fwd):.3f})")
 
     # -------------------------------------------------------------------------
     # CHECK 3: Theorem 3 — Singularity-Free Majorana-Schur Spin(2k) Pfaffian
@@ -1609,7 +1665,7 @@ def main():
     k_4blk = path_lap_cond([1.0 / 42.0, 1.0, 1.0 / 43.0, 1.0])
     k_2post = path_lap_cond([1.0 / 43.0, 1.0 / 44.0])
     k_rew = path_lap_cond([1.0, 1.0])
-    assert abs(k_4blk - 455.3421) < 1e-3 and abs(k_2post - 6.78496) < 1e-3 and abs(k_rew - 6.85410) < 1e-3
+    assert abs(k_orig - 26764.98) < 0.01 and abs(k_4blk - 455.3421) < 1e-3 and abs(k_2post - 6.78496) < 1e-3 and abs(k_rew - 6.85410) < 1e-3
 
     # Exact INTEGER Z[zeta_8] Walsh-Hadamard construction of 6q B_6 (zero floating-point arithmetic!):
     # Represent c0 + c1*w + c2*w^2 + c3*w^3 in Z[zeta_8] (w = e^{i pi/4}, w^4 = -1) as 4-tuples of ints!
@@ -1950,7 +2006,7 @@ def main():
                                  - pfaffian_complex([[K8[i][j] for j in range(4, 8)] for i in range(4, 8)]) + pfaffian_complex(K8))
         assert abs(amp_pf - 0.5) < 1e-13
     print(f"  * Exact Z[i] matchgate split (det=i) & Fraction 3^b second moments (3,9,27) PASS; rank-<=3 elim err={max_el:.2e} (+ zero-pivot PASS); single-Pf err={sp_err:.2e}")
-    print("  * Exact Z[i] 4-mode 3-CZ falsifier (4/4 wire choices): 4*A_0=8-6i, Pfaffian sum=0.5, exact Leibniz det=6144+1792i")
+    print("  * Exact Z[i] 4-mode 3-CZ falsifier (4/4 wire choices): 4*A_ref=8-6i, Pfaffian sum=0.5, exact Leibniz det=6144+1792i")
 
     elapsed = time.perf_counter() - t0
     print("\n" + "=" * 100)
