@@ -1,6 +1,6 @@
 cff-version: "1.2.0"
 message: "Please cite this informal preprint when using these results. Ordinary BPP versus BQP remains open; not Lean-certified or peer-reviewed."
-title: "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Chart-Safe Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
+title: "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Singularity-Free Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
 authors:
   - family-names: Fredriksen
     given-names: Daniel
@@ -14,7 +14,7 @@ date-released: "2026-12-12"
 
 preferred-citation:
   type: unpublished
-  title: "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Chart-Safe Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
+  title: "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Singularity-Free Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
   authors:
     - family-names: Fredriksen
       given-names: Daniel

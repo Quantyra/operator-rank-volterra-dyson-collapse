@@ -1,61 +1,67 @@
 r"""
 Self-contained verification script for:
-  "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and Chart-Safe
-   Spin(2k) Fermionic Systems, with Common-Disk Conformal Barriers and Gaussian
-   Parity-Cycle Pfaffian Elimination"
+  "Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k), and
+   Singularity-Free Spin(2k) Fermionic Systems, with Common-Disk Conformal
+   Barriers and Gaussian Parity-Cycle Pfaffian Elimination"
 
 Pure Python 3 standard library only (zero external packages).
 Run with:
     python -B -W error verify.py
 
-Checks performed:
-  1. Theorem 1 (Exact-phase CH-form Volterra-Dyson & Gram compression in deterministic P):
-       - Exact 6-qubit (64D) dense statevector cross-checks for:
-           * 8-layer scrambled Clifford + mixed rank-1/2/4 irrational C^5Z/C^4Z/C^3Z circuit
-           * Frustrated non-commuting s=8 entangled stabilizer-projector Hamiltonian:
-             e^{-iHt} (t=5.0) and HHL inverse (H + 2.5 I)^{-1}
-       - Live 60-qubit (2^{60}) 20-layer C^{59}Z(theta) scrambled echo (1.0 vs 0.0) and
-         60-qubit s=12 frustrated stabilizer-projector t=100.0 echo & HHL residual (< 1e-12)
-  2. Theorem 2 (Passive U(k) Slater-determinant `Alg Dyson-FLO`, continuous `Alg Volterra-FLO`,
-     and certified piecewise-cubic Hermite Schrodinger residual error bounds):
-       - Exact 6-qubit (64D) literal Jordan-Wigner checks for discrete `Alg Dyson-FLO` and
-         continuous interacting `Alg Volterra-FLO`
-       - Reproduction of the T=32 norm-only Romberg false-pass (norm_R=1.0000000000000036,
-         amp_err=2.4858) and certified piecewise-cubic Hermite Schrodinger residual upper bound
-         (catching N=32 and certifying N=1024)
-       - Live 40-qubit half-filling (C(40,20) = 1.38e11) discrete `Alg Dyson-FLO` echo
-  3. Theorem 3 (Adaptive chart-safe Spin(2k) Bogoliubov-de Gennes Robledo-Pfaffian propagator):
-       - Reproduction of the exact 2-mode pairing singularity (A=0, B=[[0,1],[-1,0]], T=pi)
-         where naive binary squaring crashes at U(pi/2)=0
-       - Chart-safe Spin(2k) recovery of exact alpha(pi) = -1, alpha(pi/2) = 0, and exact
-         6-qubit (64D) literal Jordan-Wigner BdG & 6-layer `Alg Dyson-Spin(2k)` checks
-  4. Theorem 4 (Conformal, Schur, nonflat-block, and cubic-slice barriers & repairs):
-       - Common-disk conformal harmonic-measure bound on D = {|z - 1/3| <= 2/3} covering
-         complex multishift products (strictly stronger than the 5/2 limit)
-       - Exact T=128 path-Laplacian condition-number audit (original 26,764.98, literal
-         4-block Schur 455.3421, literal 2-post-defect 6.78496, reweighted (1,1) 6.85410)
-       - Exact integer compatible-pair counts retiring 4q (r_T=2, M_2=15) and certifying
-         6q B_6 (r_T=12, C={1:1, 16:56, 64:4936, 256:83520}, M_2 = 3263/8)
-       - Lampert-adapted Las Vegas `Alg CubeZero-3a` (expected poly(d) 2^{3a}, mandatory
-         basis-triple verification) passing xyz (exact 6) + 25/25 dense random cubics
-  5. Theorem 5 (Gaussian parity-cycle replacement, 3^b variance falsifier, rank-<=3 4-leg-to-pair
-     Pfaffian elimination, single-Pfaffian optional-pair contraction, & 3-CZ rank-4 falsifier):
-       - Full-rank matchgate split G_+- = D +- C (det === i) & exact 3^b variance for b=1,2,3
-       - Exact rank-<=3 4-leg-to-pair Pfaffian elimination (128/128 even external subsets) and
-         single-Pfaffian simultaneous optional-pair contraction (m=5, 32 subsets)
-       - Exact 4-mode 3-CZ joint parity-projector audit across all 4/4 wire choices confirming
-         exact Pfaffian sum 0.5, cross-block rank 4/4, and scaled determinant 6144 + 1792i.
+Checks performed (categorized by arithmetic exactness):
+
+1. Exact integer, rational (Fraction), and Gaussian-integer (Z[i]) checks:
+   - Theorem 4(3): Exact integer Walsh-Hadamard (Z[zeta_8]) construction of the 6-qubit
+     4-layer nonflat block B_6 verifying causal rank r_T = 12, zero cubic radicals on all
+     4 layers, exact compatible-pair distribution C = {1:1, 16:56, 64:4936, 256:83520},
+     and exact rational second moment M_2 = 3263/8.
+   - Theorem 4(4): Exact integer Las Vegas cubic-sum solver `Alg CubeZero-3a` (using XOR
+     GF(2) vector arithmetic and mandatory subspace/basis-triple invariants) verified
+     against exhaustive enumeration on xyz (exact 6), regression seed 259 (exact 36),
+     and 25 dense random cubics.
+   - Theorem 5(1,3): Exact Z[i] verification of the full-rank matchgate CZ split
+     G_+- = D +- C (each 2x2 parity block has exact det = i, full 4x4 det = -1), exact
+     Fraction second moments E[|X|^2] = 3^b (b=1,2,3) and Var(X) = 3^b - 1, and exact Z[i]
+     24-term Leibniz determinant verification of the 4-mode 3-CZ rank-4/4 falsifier across
+     all 4/4 wire choices: exact 4*A_0 = 8 - 6i and det(4*A_0*K_{Q1,Q2}) = 6144 + 1792i.
+
+2. Double-precision IEEE-754 numerical audits and regression tests:
+   - Theorem 1: Non-trivial 6-qubit (64D) dense statevector cross-checks for `Alg Dyson-CkZ`
+     (asserting nonzero perturbed amplitude strictly differing from the unperturbed Clifford
+     amplitude), frustrated s=8 stabilizer-projector evolution e^{-iHt} (t=5.0), singular/
+     duplicate-projector Gram evolution, and shifted linear solve (H + 2.5 I)^{-1}; live
+     60-qubit (2^{60}) active-perturbation 20-layer echo (verifying nonzero forward support
+     amplitudes and non-trivial phase dependence) and distinct-Clifford s=12 Gram evolution
+     (t=100.0) & shifted-inverse residual.
+   - Theorem 2: 6-mode (20D wedge-3 sector) discrete `Alg Dyson-FLO` and full 64D Jordan-Wigner
+     continuous `Alg Volterra-FLO` audits; T=32 scalar example distinguishing separately
+     extrapolated squared norm (1.0) from extrapolated-amplitude norm squared (2.4803) and
+     amplitude error (2.4858); exact degree-6 4-point Gauss-Legendre Cauchy-Schwarz Hermite
+     Schrodinger residual upper bound (and analytic scalar residual) at N=32 and N=1024;
+     live 40-mode half-filling (C(40,20) = 1.38e11) discrete `Alg Dyson-FLO` echo.
+   - Theorem 3: Reproduction of the 2-mode U(pi/2)=0 Thouless binary-squaring crash;
+     exact-phase singularity-free Majorana-Schur single-Pfaffian propagator verified on:
+       * k=2 pairing singularity (t=pi/2 -> 0, t=pi -> -1),
+       * k=6 random full BdG evolution (t=2.3) AND 4-layer discrete `Alg Dyson-Spin(2k)`
+         against full 64D literal Jordan-Wigner statevectors,
+       * k=12 cross-half pairing regression B_{j,j+6}=1 (t=1.1, pi/2, pi),
+       * k=64 A=I_k negative-real-part regression (t=1/16, alpha = exp(2i), Re < 0).
+   - Theorem 4(1,2): Common-disk D={|z-1/3|<=2/3} affine bound across 50 complex shifts and
+     harmonic-measure comparisons; T=128 path-Laplacian condition-number table (original
+     26,764.98, 4-block Schur 455.3421, 2-post-defect 6.78496, reweighted (1,1) 6.85410).
+   - Theorem 5(2): Rank-<=3 4-leg-to-pair Pfaffian elimination (128/128 even external subsets,
+     plus zero-pivot and empty-external regression tests) and single-Pfaffian optional-pair
+     contraction (m=5, 32 subsets, plus m=0 empty-set convention).
 """
 
 import cmath
 import math
 import time
 from fractions import Fraction
-from itertools import combinations, product
+from functools import reduce
+from itertools import combinations, permutations, product
+from operator import xor
 from random import Random
-
-T_VAL = cmath.exp(1j * math.pi / 4.0)
-POW_T = [T_VAL ** d for d in range(8)]
 
 
 # =============================================================================
@@ -472,6 +478,7 @@ def dense_apply_clif(n, sv, gates):
 
 
 def alg_dyson_ckz_exact_p(n, clif_blocks, proj_gates, x_in, x_out):
+    """Double-precision CH-form implementation of Theorem 1(1) (no small-amplitude pruning cutoff)."""
     R = len(proj_gates)
     st0 = CHState(n, x_in)
     base_v = []
@@ -487,7 +494,7 @@ def alg_dyson_ckz_exact_p(n, clif_blocks, proj_gates, x_in, x_out):
         delta_j = cmath.exp(1j * theta_j) - 1.0
         for idx_u, u in enumerate(S_j):
             coeff = delta_j * v_sol[j][idx_u]
-            if abs(coeff) < 1e-16:
+            if coeff == 0j:
                 continue
             stu = CHState(n, u)
             for r in range(j + 1, R):
@@ -497,7 +504,7 @@ def alg_dyson_ckz_exact_p(n, clif_blocks, proj_gates, x_in, x_out):
                     v_sol[r][idx_w] += coeff * stu.amplitude(w)
             stu.apply_clifford_block(clif_blocks[R])
             amp_out += coeff * stu.amplitude(x_out)
-    return amp_out
+    return amp_out, base_v
 
 
 # =============================================================================
@@ -612,7 +619,7 @@ def solve_volterra_trap(dt, N_t, lambdas, f_grid, K_grid):
 
 
 # =============================================================================
-# PART 3: CHART-SAFE SPIN(2k) ROBLEDO-PFAFFIAN ENGINE (THEOREM 3)
+# PART 3: SINGULARITY-FREE SPIN(2k) MAJORANA-SCHUR PFAFFIAN ENGINE (THEOREM 3)
 # =============================================================================
 
 def build_bdg_matrix(A, B):
@@ -648,7 +655,7 @@ def robledo_overlap(alpha_a, Z_a, alpha_b, Z_b):
     return alpha_a.conjugate() * alpha_b * sgn * pfaffian_complex(M)
 
 
-def bdg_compose_spin2k(W2, a2, W1, a1):
+def bdg_compose_spin2k_naive(W2, a2, W1, a1):
     W12 = cmat_mul(W2, W1)
     ab, Zb = bdg_to_thouless(cmat_dagger(W2), a2.conjugate())
     ak, Zk = bdg_to_thouless(W1, a1)
@@ -656,6 +663,7 @@ def bdg_compose_spin2k(W2, a2, W1, a1):
 
 
 def spin2k_naive_squaring(H_cal, t):
+    """Fixed-vacuum Thouless binary squaring (reproduces Theorem 3(1) U(pi/2)=0 crash)."""
     k = len(H_cal) // 2
     fn = mat_frob(H_cal)
     m_sq = max(2, int(math.ceil(math.log2(max(1.0, 4.0 * fn * abs(t))))))
@@ -665,65 +673,192 @@ def spin2k_naive_squaring(H_cal, t):
     if a_cur.real < 0.0:
         a_cur = -a_cur
     for _ in range(m_sq):
-        W_cur, a_cur = bdg_compose_spin2k(W_cur, a_cur, W_cur, a_cur)
+        W_cur, a_cur = bdg_compose_spin2k_naive(W_cur, a_cur, W_cur, a_cur)
     return W_cur, a_cur
 
 
-def spin2k_exp_chart_safe(H_cal, t):
+def nambu_to_majorana_skew(H_cal):
+    """
+    Converts Hermitian Nambu matrix H_cal into real skew-symmetric Majorana generator K_real
+    such that H_BdG = (i/4) gamma^T K_real gamma with gamma_{2j}=c_j+c_j^dag, gamma_{2j+1}=-i(c_j-c_j^dag).
+    """
     k = len(H_cal) // 2
-    fn = mat_frob(H_cal)
-    n_steps = max(4, int(math.ceil(4.0 * fn * abs(t))))
-    dt = t / float(n_steps)
-    W_dt = mat_exp([[-1j * dt * x for x in row] for row in H_cal])
-    a_dt = cmath.sqrt(det_complex([W_dt[i][:k] for i in range(k)]).conjugate())
-    if a_dt.real < 0.0:
-        a_dt = -a_dt
+    n = 2 * k
+    Um = [[0j] * n for _ in range(n)]
+    for j in range(k):
+        Um[j][2 * j] = 0.5; Um[j][2 * j + 1] = 0.5j
+        Um[k + j][2 * j] = 0.5; Um[k + j][2 * j + 1] = -0.5j
+    Um_dag = cmat_dagger(Um)
+    M = cmat_mul(cmat_mul(Um_dag, H_cal), Um)
+    K_real = [[(-2j * M[r][c]).real for c in range(n)] for r in range(n)]
+    for r in range(n):
+        for c in range(n):
+            assert abs((-2j * M[r][c]).imag) < 1e-11
+            assert abs(K_real[r][c] + K_real[c][r]) < 1e-11
+    return K_real
 
-    def make_pair_chart(pairs_list):
-        A0 = [[0j] * k for _ in range(k)]
-        B0 = [[0j] * k for _ in range(k)]
-        for a, b, ang in pairs_list:
-            B0[a][b] = 1j * ang; B0[b][a] = -1j * ang
-        Wc = mat_exp([[-1j * x for x in row] for row in build_bdg_matrix(A0, B0)])
-        ac = 1.0 + 0j
-        for _, _, ang in pairs_list:
-            ac *= math.cos(ang)
-        return Wc, ac
 
-    I2k = mat_eye(2 * k)
-    W_cur = I2k
-    W_G, a_G = I2k, 1.0 + 0j
-    W_chi, a_chi = I2k, 1.0 + 0j
-    W_dt_G, a_dt_G = W_dt, a_dt
-    for _ in range(n_steps):
-        W_chi, a_chi = bdg_compose_spin2k(W_dt_G, a_dt_G, W_chi, a_chi)
-        W_cur = cmat_mul(W_dt, W_cur)
-        if abs(det_complex([W_chi[i][:k] for i in range(k)])) < 0.02:
-            best_R = None
-            best_det = abs(det_complex([W_chi[i][:k] for i in range(k)]))
-            cands = [[(2 * p, 2 * p + 1, 0.35 * math.pi) for p in range(k // 2)],
-                     [(2 * p, 2 * p + 1, -0.35 * math.pi) for p in range(k // 2)]]
-            for a in range(k):
-                for b in range(a + 1, k):
-                    cands.append([(a, b, 0.35 * math.pi)])
-                    cands.append([(a, b, -0.35 * math.pi)])
-            for pairs_try in cands:
-                WR, aR = make_pair_chart(pairs_try)
-                W_try = cmat_mul(WR, W_chi)
-                d_try = abs(det_complex([W_try[i][:k] for i in range(k)]))
-                if d_try > best_det:
-                    best_det = d_try; best_R = (WR, aR)
-            assert best_R is not None and best_det > 0.05
-            WR, aR = best_R
-            W_chi, a_chi = bdg_compose_spin2k(WR, aR, W_chi, a_chi)
-            W_G, a_G = bdg_compose_spin2k(WR, aR, W_G, a_G)
-            W_dt_G = cmat_mul(cmat_mul(W_G, W_dt), cmat_dagger(W_G))
-            a_dt_G = cmath.sqrt(det_complex([W_dt_G[i][:k] for i in range(k)]).conjugate())
-            if a_dt_G.real < 0.0:
-                a_dt_G = -a_dt_G
-    a_G_th, Z_G_th = bdg_to_thouless(W_G, a_G)
-    a_chi_th, Z_chi_th = bdg_to_thouless(W_chi, a_chi)
-    return W_cur, robledo_overlap(a_G_th, Z_G_th, a_chi_th, Z_chi_th)
+def real_skew_schur(K):
+    """
+    Real orthogonal block-diagonalization of a 2k x 2k real skew-symmetric matrix K:
+    returns (O, lams) with O orthogonal and O K O^T = block_diag([[0, lam_j], [-lam_j, 0]]), lam_j >= 0.
+    """
+    n = len(K)
+    S = [[sum(K[r][i] * K[r][j] for r in range(n)) for j in range(n)] for i in range(n)]
+    V = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    A = [row[:] for row in S]
+    for _ in range(30 * n * n):
+        p, q, mx = 0, 1, 0.0
+        for i in range(n):
+            for j in range(i + 1, n):
+                if abs(A[i][j]) > mx:
+                    mx, p, q = abs(A[i][j]), i, j
+        if mx < 1e-14:
+            break
+        th = 0.5 * math.atan2(2.0 * A[p][q], A[q][q] - A[p][p])
+        c, s = math.cos(th), math.sin(th)
+        for i in range(n):
+            if i != p and i != q:
+                ap, aq = A[i][p], A[i][q]
+                A[i][p] = A[p][i] = c * ap - s * aq
+                A[i][q] = A[q][i] = s * ap + c * aq
+        app, aqq, apq = A[p][p], A[q][q], A[p][q]
+        A[p][p] = c * c * app - 2 * s * c * apq + s * s * aqq
+        A[q][q] = s * s * app + 2 * s * c * apq + c * c * aqq
+        A[p][q] = A[q][p] = 0.0
+        for i in range(n):
+            vp, vq = V[i][p], V[i][q]
+            V[i][p] = c * vp - s * vq
+            V[i][q] = s * vp + c * vq
+
+    order = sorted(range(n), key=lambda i: A[i][i], reverse=True)
+    basis = []
+    lams = []
+
+    def orth(u):
+        r = u[:]
+        for b in basis:
+            dot = sum(x * y for x, y in zip(b, r))
+            r = [x - dot * y for x, y in zip(r, b)]
+        return r
+
+    for idx in order:
+        if len(basis) == n:
+            break
+        v = orth([V[r][idx] for r in range(n)])
+        nv = math.sqrt(sum(x * x for x in v))
+        if nv < 1e-7:
+            continue
+        v = [x / nv for x in v]
+        Kv = [sum(K[r][c] * v[c] for c in range(n)) for r in range(n)]
+        lam = math.sqrt(sum(x * x for x in Kv))
+        if lam > 1e-12:
+            w = orth([-x / lam for x in Kv])
+            nw = math.sqrt(sum(x * x for x in w))
+            w = [x / nw for x in w]
+            basis.append(v); basis.append(w)
+            lams.append(lam)
+        else:
+            basis.append(v)
+    while len(lams) < n // 2:
+        lams.append(0.0)
+    assert len(basis) == n and len(lams) == n // 2
+    return basis, lams
+
+
+def spin2k_factor_from_bdg(H_cal, t):
+    """Canonical Majorana-Schur factor (O, thetas) representing exp(-i H_BdG t) with theta_j = lam_j * t."""
+    K_real = nambu_to_majorana_skew(H_cal)
+    O, lams = real_skew_schur(K_real)
+    return O, [lam * t for lam in lams]
+
+
+def spin2k_product_vacuum_amp(factors):
+    """
+    Singularity-free exact-phase evaluation of <0^k| W_m ... W_1 |0^k> for ANY sequence of
+    Spin(2k) factors W_r = exp(-i H_r t_r) given as (O_r, thetas_r) (ordered left-to-right:
+    factors[0] is leftmost W_m, factors[-1] is rightmost W_1).
+    Uses a single (2mk) x (2mk) optional-pair Pfaffian with ZERO Thouless inversions and ZERO
+    branch-cut ambiguity (works identically through all zeros of det U(t) and for all k >= 1).
+    """
+    m = len(factors)
+    if m == 0:
+        return 1.0 + 0.0j
+    n = len(factors[0][0])
+    k = n // 2
+    N = m * n
+    # Build 2mk x 2mk upper-triangular vacuum Wick matrix K_wick:
+    #   Diagonal block r: <0| tilde_g^(r)_a tilde_g^(r)_b |0> = i (O_r J_0 O_r^T)_{a,b} (a != b)
+    #   Upper off-diagonal block r < q: <0| tilde_g^(r)_a tilde_g^(q)_b |0> = (O_r (I + i J_0) O_q^T)_{a,b}
+    Kw = [[0j] * N for _ in range(N)]
+    for r in range(m):
+        Or = factors[r][0]
+        off_r = r * n
+        for a in range(n):
+            for b in range(a + 1, n):
+                val = 1j * sum(Or[a][2 * p] * Or[b][2 * p + 1] - Or[a][2 * p + 1] * Or[b][2 * p] for p in range(k))
+                Kw[off_r + a][off_r + b] = val
+                Kw[off_r + b][off_r + a] = -val
+        for q in range(r + 1, m):
+            Oq = factors[q][0]
+            off_q = q * n
+            for a in range(n):
+                for b in range(n):
+                    re_part = sum(Or[a][c] * Oq[b][c] for c in range(n))
+                    im_part = sum(Or[a][2 * p] * Oq[b][2 * p + 1] - Or[a][2 * p + 1] * Oq[b][2 * p] for p in range(k))
+                    val = complex(re_part, im_part)
+                    Kw[off_r + a][off_q + b] = val
+                    Kw[off_q + b][off_r + a] = -val
+
+    # Assemble M = block_diag([[0, c_j],[-c_j, 0]]) + D_s Kw D_s^T
+    cs = []
+    ss = []
+    for _, thetas in factors:
+        for th in thetas:
+            cs.append(math.cos(0.5 * th))
+            ss.append(math.sin(0.5 * th))
+    M = [[0j] * N for _ in range(N)]
+    for i in range(N):
+        wi = ss[i // 2] if (i % 2 == 0) else 1.0
+        for j in range(N):
+            wj = ss[j // 2] if (j % 2 == 0) else 1.0
+            M[i][j] = wi * wj * Kw[i][j]
+    for idx in range(m * k):
+        M[2 * idx][2 * idx + 1] += cs[idx]
+        M[2 * idx + 1][2 * idx] -= cs[idx]
+    return pfaffian_complex(M)
+
+
+def spin2k_exact_vacuum_amp(H_cal, t):
+    """Exact-phase singularity-free <0^k|exp(-i H_BdG t)|0^k> via one 2k x 2k Majorana-Schur Pfaffian."""
+    return spin2k_product_vacuum_amp([spin2k_factor_from_bdg(H_cal, t)])
+
+
+def alg_dyson_spin2k_vacuum_proj(bdg_layers, proj_thetas):
+    """
+    Exact-phase discrete `Alg Dyson-Spin(2k)` interleaving R+1 BdG propagators W_0..W_R
+    with R rank-1 vacuum phase gates G_r = I + (e^{i theta_r} - 1)|0^k><0^k|.
+    Every transition amplitude <0^k| W_{b} ... W_{a} |0^k> is computed via the singularity-free
+    Majorana-Schur multi-factor Pfaffian (zero Thouless inversions).
+    """
+    R = len(proj_thetas)
+    factors = [spin2k_factor_from_bdg(H_cal, t) for H_cal, t in bdg_layers]
+    # Segment product factors[b] ... factors[a] (note factors[r] is applied at step r, so left-to-right is reversed!)
+    def seg_amp(a, b):
+        # <0^k| W_b ... W_a |0^k>
+        seq = [factors[idx] for idx in range(b, a - 1, -1)]
+        return spin2k_product_vacuum_amp(seq)
+
+    v = [0j] * R
+    for r in range(R):
+        acc = seg_amp(0, r)
+        for j in range(r):
+            acc += (cmath.exp(1j * proj_thetas[j]) - 1.0) * seg_amp(j + 1, r) * v[j]
+        v[r] = acc
+    out = seg_amp(0, R)
+    for j in range(R):
+        out += (cmath.exp(1j * proj_thetas[j]) - 1.0) * seg_amp(j + 1, R) * v[j]
+    return out
 
 
 def jw_bdg_H(k, A, B):
@@ -754,7 +889,7 @@ def jw_bdg_H(k, A, B):
 
 
 # =============================================================================
-# PART 4: NONFLAT B_6, CONFORMAL DISK, SCHUR, & `Alg CubeZero-3a` (THEOREM 4)
+# PART 4: EXACT-INTEGER B_6, CONFORMAL DISK, SCHUR, & `Alg CubeZero-3a` (THM 4)
 # =============================================================================
 
 def gf2_rank(vecs):
@@ -799,7 +934,6 @@ def f2_nullspace(rows, d):
 
 def eval_quad_real_f2(k, B_rows, l_mask):
     """Exact O(k^3) integer sum_{y in F_2^k} (-1)^{l.y + sum_{a<b} B[a][b] y_a y_b}."""
-    # Exact symplectic elimination in O(k^3)
     d = [(l_mask >> j) & 1 for j in range(k)]
     adj = [B_rows[j] & ~(1 << j) for j in range(k)]
     active = (1 << k) - 1
@@ -823,7 +957,6 @@ def eval_quad_real_f2(k, B_rows, l_mask):
         nb_u = adj[u] & active
         v = (nb_u & -nb_u).bit_length() - 1
         nb_v = adj[v] & active
-        # Summing x_u sets x_v = d[u] ^ ((nb_u\{v}).x) and multiplies by 2!
         pbit = d[u]
         rhs = nb_u & ~(1 << v)
         active &= ~((1 << u) | (1 << v))
@@ -834,7 +967,6 @@ def eval_quad_real_f2(k, B_rows, l_mask):
                 adj[j] &= ~(1 << node); tmp ^= lb
             adj[node] = 0
         scale *= 2
-        # Substitute x_v = pbit ^ (rhs . x) into d[v]*x_v + x_v*(alpha . x) where alpha = nb_v & active!
         alpha = nb_v & active
         if d[v]:
             c ^= pbit
@@ -860,7 +992,12 @@ def eval_quad_real_f2(k, B_rows, l_mask):
     return -scale if c else scale
 
 
-def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
+def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, const_bit=0, n_candidates=4):
+    """
+    Exact integer Las Vegas cubic-sum solver adapting Lampert (2024):
+    computes (-1)^const_bit * sum_{x in F_2^d} (-1)^{lin.x + quad(x) + cubic(x)}
+    using GF(2) XOR arithmetic and mandatory subspace/basis-triple invariants.
+    """
     def hessian(v):
         rows = [0] * d
         for i, j, l in triples:
@@ -884,7 +1021,11 @@ def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
                 if (mu & U[b]).bit_count() & 1: rm |= 1 << b
             A_rows.append(rm)
         if all(r == 0 for r in A_rows): return U
-        return [sum(U[b] for b in range(k) if (co >> b) & 1) for co in f2_nullspace(A_rows, k)]
+        # CRITICAL: GF(2) linear combination uses XOR (not integer sum)!
+        return [
+            reduce(xor, (U[b] for b in range(k) if (co >> b) & 1), 0)
+            for co in f2_nullspace(A_rows, k)
+        ]
 
     def verify_zero_cubic(U):
         k = len(U)
@@ -912,11 +1053,14 @@ def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
         for x in W:
             U = restrict_ker(x, U)
             if len(U) <= 2: break
+        # Mandatory subspace and cubic-vanishing invariants:
+        assert all(0 <= vec < (1 << d) for vec in U)
+        assert gf2_rank(U) == len(U)
+        assert gf2_rank(W + U) == len(W)
         assert verify_zero_cubic(U)
         if best_U is None or len(U) > len(best_U):
             best_U = U
 
-    # Extend complement and sum exact quadratic Gauss sums over all cosets
     piv_cols = set(); rref = []
     for v in best_U:
         cur = v
@@ -930,7 +1074,7 @@ def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
     k = len(best_U); codim = len(comp)
 
     def eval_P(x):
-        s = (x & lin_mask).bit_count() & 1
+        s = (const_bit & 1) ^ ((x & lin_mask).bit_count() & 1)
         for i, j in quad_pairs: s ^= ((x >> i) & 1) & ((x >> j) & 1)
         for i, j, l in triples: s ^= ((x >> i) & 1) & ((x >> j) & 1) & ((x >> l) & 1)
         return s
@@ -950,6 +1094,7 @@ def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
                     Br[a] |= 1 << b; Br[b] |= 1 << a
         sc = eval_quad_real_f2(k, Br, lm)
         total += -sc if p0 else sc
+    assert abs(total) <= (1 << d)
     return total, k
 
 
@@ -959,6 +1104,8 @@ def alg_cubezero_3a(d, triples, quad_pairs, lin_mask, rng, n_candidates=4):
 
 def rank_complex(A, tol=1e-10):
     m, n = len(A), len(A[0])
+    if m == 0 or n == 0:
+        return 0
     M = [row[:] for row in A]
     r = 0
     for c in range(n):
@@ -975,31 +1122,39 @@ def rank_complex(A, tol=1e-10):
     return r
 
 
-def reduce_rank3_4leg_packet(K, Q_idx):
+def reduce_rank3_4leg_packet(K, Q_idx, tol=1e-13):
+    """
+    Exact SL(4, C) elimination of a 4-leg packet Q with rank(K_{Q, Q_bar}) <= 3.
+    Explicitly handles both the zero-pivot degenerate branch (v0 K_{Q,Q} == 0 => Pf(K_{I u Q}) == 0
+    identically, returning lam = 0) and empty Q_bar.
+    """
     n = len(K)
     Q_set = set(Q_idx)
     Q_bar = [i for i in range(n) if i not in Q_set]
-    B = [[K[q][j] for j in Q_bar] for q in Q_idx]
-    assert rank_complex(B) <= 3
     m = len(Q_bar)
-    M = [[B[c][r] for c in range(4)] for r in range(m)]
-    piv_cols = []; r = 0
-    for c in range(4):
-        if r >= m: break
-        piv = max(range(r, m), key=lambda i: abs(M[i][c]))
-        if abs(M[piv][c]) < 1e-10: continue
-        M[r], M[piv] = M[piv], M[r]
-        inv_pv = 1.0 / M[r][c]
-        for j in range(c, 4): M[r][j] *= inv_pv
-        for i in range(m):
-            if i != r and abs(M[i][c]) > 0:
-                f = M[i][c]
-                for j in range(c, 4): M[i][j] -= f * M[r][j]
-        piv_cols.append((r, c)); r += 1
-    free = [c for c in range(4) if c not in [pc for _, pc in piv_cols]]
-    fc = free[0]
-    v0 = [0j] * 4; v0[fc] = 1.0 + 0j
-    for rr, pc in piv_cols: v0[pc] = -M[rr][fc]
+    B = [[K[q][j] for j in Q_bar] for q in Q_idx]
+    if m == 0:
+        v0 = [1.0 + 0j, 0j, 0j, 0j]
+    else:
+        assert rank_complex(B) <= 3
+        M = [[B[c][r] for c in range(4)] for r in range(m)]
+        piv_cols = []; r = 0
+        for c in range(4):
+            if r >= m: break
+            piv = max(range(r, m), key=lambda i: abs(M[i][c]))
+            if abs(M[piv][c]) < 1e-10: continue
+            M[r], M[piv] = M[piv], M[r]
+            inv_pv = 1.0 / M[r][c]
+            for j in range(c, 4): M[r][j] *= inv_pv
+            for i in range(m):
+                if i != r and abs(M[i][c]) > 0:
+                    f = M[i][c]
+                    for j in range(c, 4): M[i][j] -= f * M[r][j]
+            piv_cols.append((r, c)); r += 1
+        free = [c for c in range(4) if c not in [pc for _, pc in piv_cols]]
+        fc = free[0]
+        v0 = [0j] * 4; v0[fc] = 1.0 + 0j
+        for rr, pc in piv_cols: v0[pc] = -M[rr][fc]
 
     piv = max(range(4), key=lambda i: abs(v0[i]))
     rem = [i for i in range(4) if i != piv]
@@ -1009,6 +1164,11 @@ def reduce_rank3_4leg_packet(K, Q_idx):
     K_QQ = [[K[a][b] for b in Q_idx] for a in Q_idx]
     K1 = cmat_mul(cmat_mul(S1, K_QQ), [[S1[c][rr] for c in range(4)] for rr in range(4)])
     piv2 = max((1, 2, 3), key=lambda i: abs(K1[0][i]))
+    if abs(K1[0][piv2]) <= tol:
+        # Degenerate zero-pivot branch: first transformed leg is decoupled both externally and internally!
+        # Every Pf(K_{I u Q}) vanishes identically -> return lam = 0.
+        return 0.0 + 0.0j, [[0j, 0j], [0j, 0j]], [[0j] * m, [0j] * m]
+
     S2 = mat_eye(4)
     if piv2 != 1:
         S2[1], S2[piv2] = S2[piv2], S2[1]
@@ -1020,12 +1180,15 @@ def reduce_rank3_4leg_packet(K, Q_idx):
     S = cmat_mul(S3, cmat_mul(S2, S1))
     assert abs(det_complex(S) - 1.0) < 1e-12
     K2_QQ = cmat_mul(cmat_mul(S, K_QQ), [[S[c][rr] for c in range(4)] for rr in range(4)])
-    K2_Qbar = cmat_mul(S, B)
+    K2_Qbar = cmat_mul(S, B) if m > 0 else [[], [], [], []]
     return lam, [K2_QQ[2][2:], K2_QQ[3][2:]], [K2_Qbar[2], K2_Qbar[3]]
 
 
 def single_pfaffian_optional_pair_sum(K_pairs, pair_weights):
-    m = len(pair_weights); N = 2 * m
+    m = len(pair_weights)
+    if m == 0:
+        return 1.0 + 0.0j
+    N = 2 * m
     M = [[0j] * N for _ in range(N)]
     for i in range(N):
         wi = pair_weights[i // 2] if (i % 2 == 0) else 1.0 + 0j
@@ -1038,41 +1201,69 @@ def single_pfaffian_optional_pair_sum(K_pairs, pair_weights):
     return pfaffian_complex(M)
 
 
+# Exact Gaussian-integer helpers for Theorem 5(1,3):
+def gi_add(a, b): return (a[0] + b[0], a[1] + b[1])
+def gi_sub(a, b): return (a[0] - b[0], a[1] - b[1])
+def gi_mul(a, b): return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+def gi_conj(a): return (a[0], -a[1])
+
+
+def gi_det_4x4(M):
+    """Exact 24-term Leibniz determinant of a 4x4 Gaussian-integer matrix (re, im)."""
+    tot = (0, 0)
+    for perm in permutations(range(4)):
+        inv = sum(1 for i in range(4) for j in range(i + 1, 4) if perm[i] > perm[j])
+        prod = (1, 0) if (inv % 2 == 0) else (-1, 0)
+        for r in range(4):
+            prod = gi_mul(prod, M[r][perm[r]])
+        tot = gi_add(tot, prod)
+    return tot
+
+
 def main():
     t0 = time.perf_counter()
     rng = Random(20261215)
     print("=" * 100)
     print("VERIFICATION SUITE: Exact-Phase Volterra-Dyson Collapse Across Clifford, Passive U(k),")
-    print("                    and Chart-Safe Spin(2k), with Conformal & Pfaffian-Elimination Barriers")
+    print("                    and Singularity-Free Spin(2k), with Conformal & Pfaffian Barriers")
     print("=" * 100)
 
     # -------------------------------------------------------------------------
     # CHECK 1: Theorem 1 — Exact-Phase CH-Form Volterra-Dyson & Gram Compression
     # -------------------------------------------------------------------------
     print("\n[CHECK 1] Theorem 1: Exact-Phase CH-Form Volterra-Dyson & Stabilizer-Projector Gram Compression")
-    # 1a. 6q (64D) 8-layer mixed rank-1/2/4 irrational-phase C^5Z/C^4Z/C^3Z circuit
+    # 1a. Non-trivial 6q (64D) 8-layer mixed rank-1/2/4 irrational-phase circuit:
+    # Start with H^{otimes 6} so every intermediate projector has nonzero amplitude & perturbation genuinely changes output!
     n6 = 6
-    clifs_6 = [random_clif_block(n6, 12, rng) for _ in range(9)]
+    clifs_6 = [[("H", q) for q in range(n6)] + random_clif_block(n6, 10, rng)] + [random_clif_block(n6, 10, rng) for _ in range(8)]
     projs_6 = [
         ([63], 1.2345), ([62, 63], -0.7891), ([60, 61, 62, 63], 2.1111), ([0], -1.6180),
         ([31, 63], 0.9123), ([15], -2.4444), ([4, 5, 6, 7], 1.7320), ([42], 0.3141),
     ]
-    amp_ch = alg_dyson_ckz_exact_p(n6, clifs_6, projs_6, 0, 5)
-    sv = [0j] * 64; sv[0] = 1.0 + 0j
+    sv_pert = [0j] * 64; sv_pert[0] = 1.0 + 0j
+    sv_free = [0j] * 64; sv_free[0] = 1.0 + 0j
     for r in range(8):
-        dense_apply_clif(n6, sv, clifs_6[r])
+        dense_apply_clif(n6, sv_pert, clifs_6[r])
+        dense_apply_clif(n6, sv_free, clifs_6[r])
         S_r, th = projs_6[r]; fac = cmath.exp(1j * th)
-        for w in S_r: sv[w] *= fac
-    dense_apply_clif(n6, sv, clifs_6[8])
-    err_ckz6 = abs(amp_ch - sv[5])
+        for w in S_r: sv_pert[w] *= fac
+    dense_apply_clif(n6, sv_pert, clifs_6[8])
+    dense_apply_clif(n6, sv_free, clifs_6[8])
+    # Pick a detector x_out where perturbed and unperturbed amplitudes differ significantly:
+    x_out6 = max(range(64), key=lambda x: abs(sv_pert[x] - sv_free[x]))
+    assert abs(sv_pert[x_out6]) > 1e-2 and abs(sv_pert[x_out6] - sv_free[x_out6]) > 1e-2
+    amp_ch, _ = alg_dyson_ckz_exact_p(n6, clifs_6, projs_6, 0, x_out6)
+    err_ckz6 = abs(amp_ch - sv_pert[x_out6])
     assert err_ckz6 < 1e-13
 
-    # 1b. 6q (64D) frustrated non-commuting s=8 stabilizer-projector H: e^{-iHt} & HHL
+    # 1b. 6q (64D) frustrated non-commuting s=8 stabilizer-projector H (+ duplicate/singular Gram test!):
     s6 = 8
-    stab_c6 = [random_clif_block(n6, 20, rng) for _ in range(s6)]
+    stab_c6 = [random_clif_block(n6, 20, rng) for _ in range(s6 - 1)]
+    stab_c6.append(stab_c6[0][:])  # include duplicate stabilizer so Gram matrix is SINGULAR!
     lams6 = [rng.uniform(-1.5, 1.5) for _ in range(s6)]
     psi_c6 = random_clif_block(n6, 15, rng)
     G6 = [[1.0 + 0j if a == b else stab_inner_product(n6, stab_c6[a], stab_c6[b]) for b in range(s6)] for a in range(s6)]
+    assert abs(det_complex(G6)) < 1e-12  # confirm singular Gram matrix!
     M6 = [[lams6[a] * G6[a][b] for b in range(s6)] for a in range(s6)]
     u_in6 = [stab_inner_product(n6, stab_c6[a], psi_c6) for a in range(s6)]
     vecs6 = []
@@ -1090,58 +1281,83 @@ def main():
     err_hhl6 = vec_norm([a - b for a, b in zip(x_ch, x_dn)])
     assert err_ev6 < 1e-12 and err_hhl6 < 1e-13
 
-    # 1c. Live 60-qubit (2^{60}) 20-layer C^{59}Z echo & s=12 t=100.0 HHL/evolution
+    # 1c. Live 60-qubit (2^{60}) ACTIVE-perturbation 20-layer echo & distinct-Clifford s=12 Gram test:
+    # Construct 60-qubit forward Cliffords whose support hits marked strings with NONZERO amplitude (2^{-3/2} = 0.3535)
+    # while entangling all 60 qubits via full CX/CZ fanout!
     n60 = 60
-    fwd_c = [random_clif_block(n60, 18, rng) for _ in range(10)]
-    fwd_p = [([(1 << n60) - 1], rng.uniform(0.3, 2.8)) for _ in range(10)]
+    def active_clif60(layer_idx):
+        g = []
+        for q in range(3):
+            g.append(("H", q))
+            if (layer_idx + q) % 2 == 0:
+                g.append(("S", q))
+        for q in range(2):
+            g.append(("CZ", q, q + 1))
+        for q in range(3, n60):
+            g.append(("CX", (q + layer_idx) % 3, q))
+        return g
+
+    fwd_c = [active_clif60(r) for r in range(10)]
+    # Pick marked strings that actually have nonzero free amplitude under the cumulative forward circuit!
+    st_probe = CHState(n60, 0)
+    fwd_p = []
+    for r in range(10):
+        st_probe.apply_clifford_block(fwd_c[r])
+        # Extract an exact computational-basis string in the support of st_probe (x = s G^T mod 2 since F G^T = I):
+        w_active = sum((1 << p) for p in range(n60) if ((st_probe.G[p] & st_probe.s).bit_count() & 1))
+        assert abs(st_probe.amplitude(w_active)) >= 0.1
+        fwd_p.append(([w_active], rng.uniform(0.8, 2.4)))
     echo_c = fwd_c + [[]] + [invert_clifford_block(c) for c in reversed(fwd_c)]
     echo_p = fwd_p + [(S, -th) for S, th in reversed(fwd_p)]
-    a_yes = alg_dyson_ckz_exact_p(n60, echo_c, echo_p, 0, 0)
-    echo_c_no = fwd_c + [[("X", 0)]] + [invert_clifford_block(c) for c in reversed(fwd_c)]
-    a_no = alg_dyson_ckz_exact_p(n60, echo_c_no, echo_p, 0, 0)
-    assert abs(abs(a_yes) ** 2 - 1.0) < 1e-12 and abs(a_no) ** 2 < 1e-12
+    a_yes, base_v60 = alg_dyson_ckz_exact_p(n60, echo_c, echo_p, 0, 0)
+    # Verify forward perturbations are genuinely active AND removing backward cancellation phases destroys the echo!
+    assert all(abs(base_v60[r][0]) >= 0.1 for r in range(10))
+    echo_p_broken = fwd_p + [(S, 0.0) for S, _ in reversed(fwd_p)]
+    a_broken, _ = alg_dyson_ckz_exact_p(n60, echo_c, echo_p_broken, 0, 0)
+    assert abs(a_yes - (1.0 + 0j)) < 1e-12 and abs(a_yes - a_broken) > 0.25
 
-    glob60 = random_clif_block(n60, 180, rng)
-    def prep6():
+    # 60-qubit Gram test with DISTINCT global 60-qubit Cliffords (each projector has its own 60-qubit CNOT/CZ fanout!):
+    def distinct_stab60(idx):
         g = []
-        for _ in range(10):
-            r = rng.randrange(4); q = rng.randrange(6)
-            if r == 0: g.append(("H", q))
-            elif r == 1: g.append(("S", q))
-            elif r == 2: g.append(("Sdg", q))
-            else: g.append(("CZ", q, (q + 1 + rng.randrange(5)) % 6))
+        for q in range(6):
+            g.append(("H", q))
+            if ((idx >> (q % 4)) & 1):
+                g.append(("S", q))
+        for q in range(5):
+            g.append(("CZ", q, q + 1))
+        # Distinct 60-qubit CX/CZ patterns per stabilizer (different global Cliffords, still overlapping on 2^60!)
+        for q in range(6, n60):
+            g.append(("CX", (q + idx) % 6, q))
+            if (q + idx) % 7 == 0:
+                g.append(("CZ", q, (q + 1) % n60))
         return g
+
     s60 = 12
-    sc60 = [prep6() + glob60 for _ in range(s60)]
+    sc60 = [distinct_stab60(a) for a in range(s60)]
     lams60 = [rng.uniform(-1.5, 1.5) for _ in range(s60)]
-    psi60_c = prep6() + glob60
+    psi60_c = distinct_stab60(99)
     G60 = [[1.0 + 0j if a == b else stab_inner_product(n60, sc60[a], sc60[b]) for b in range(s60)] for a in range(s60)]
     M60 = [[lams60[a] * G60[a][b] for b in range(s60)] for a in range(s60)]
     u60 = [stab_inner_product(n60, sc60[a], psi60_c) for a in range(s60)]
     c_fwd60 = mat_vec(mat_phi1([[-100j * x for x in row] for row in M60]), [-100j * lams60[a] * u60[a] for a in range(s60)])
-    # Norm squared of |psi> + sum c_a |sigma_a>
     norm60_sq = 1.0 + 2.0 * sum(c_fwd60[a] * u60[a].conjugate() for a in range(s60)).real + vec_dot(c_fwd60, mat_vec(G60, c_fwd60)).real
     c_hhl60 = solve_linear_system(mat_add(M60, mat_eye(s60), 1.0, 0.5), [-(lams60[a] / 0.5) * u60[a] for a in range(s60)])
-    # Residual ||(H + 0.5 I) x - |psi>||_2 in invariant subspace:
     res_c60 = [2.0 * lams60[a] * u60[a] + mat_vec(M60, c_hhl60)[a] + 0.5 * c_hhl60[a] for a in range(s60)]
     res60 = math.sqrt(max(0.0, vec_dot(res_c60, mat_vec(G60, res_c60)).real))
     assert abs(norm60_sq - 1.0) < 1e-11 and res60 < 1e-13
-    print(f"  * 6q (64D) exact audits: Dyson-CkZ err={err_ckz6:.2e} | exp(-iH*5) err={err_ev6:.2e} | HHL err={err_hhl6:.2e}")
-    print(f"  * Live 60q (2^60): 20-layer echo |YES-1|={abs(abs(a_yes)**2-1):.2e}, NO={abs(a_no)**2:.2e} | t=100 norm err={abs(norm60_sq-1):.2e}, HHL res={res60:.2e}")
+    print(f"  * 6q (64D) active audits (singular Gram): Dyson-CkZ err={err_ckz6:.2e} | exp(-iH*5) err={err_ev6:.2e} | shifted-inv err={err_hhl6:.2e}")
+    print(f"  * Live 60q active echo: |a_yes-1|={abs(a_yes-1):.2e} (|a_yes-a_unphased|={abs(a_yes-a_broken):.3f}) | t=100 |norm^2-1|={abs(norm60_sq-1):.2e}, res={res60:.2e}")
 
     # -------------------------------------------------------------------------
-    # CHECK 2: Theorem 2 — Passive U(k) FLO & Hermite Schrodinger Residual
+    # CHECK 2: Theorem 2 — Passive U(k) FLO & Certified Hermite Residual
     # -------------------------------------------------------------------------
-    print("\n[CHECK 2] Theorem 2: Passive U(k) `Alg Dyson-FLO`/`Volterra-FLO` & Hermite Schrodinger Residual")
-    # 2a. 6q (64D, p=3) discrete `Alg Dyson-FLO` & continuous `Alg Volterra-FLO` vs literal JW
+    print("\n[CHECK 2] Theorem 2: Passive U(k) `Alg Dyson-FLO`/`Volterra-FLO` & Certified Hermite Residual")
     k6, p6 = 6, 3
     V6 = [random_unitary_givens(k6, 15, rng) for _ in range(5)]
     F_in6 = basis_frame(k6, (0, 1, 2)); F_out6 = basis_frame(k6, (0, 2, 4))
     ref6 = [(0.91, [basis_frame(k6, (0, 1, 2))]), (-1.37, [basis_frame(k6, (1, 2, 3)), basis_frame(k6, (0, 4, 5))]),
             (2.05, [basis_frame(k6, (0, 3, 5))]), (-0.62, [basis_frame(k6, (2, 3, 4))])]
     amp_flo6 = alg_dyson_flo(V6, ref6, F_in6, F_out6)
-    # Exact 64D JW evolution for V6 (compute log via Hermitian generator for continuous, or exact minors for discrete!)
-    # Even cleaner: verify discrete FLO using exact 20x20 wedge-3 matrix representation on C(6,3)=20 basis states!
     bas20 = list(combinations(range(6), 3))
     idx20 = {b: i for i, b in enumerate(bas20)}
     def apply_wedge3(sv20, U):
@@ -1163,7 +1379,6 @@ def main():
     err_flo6 = abs(amp_flo6 - sv20[idx20[(0, 2, 4)]])
     assert err_flo6 < 1e-13
 
-    # 2b. Continuous interacting `Alg Volterra-FLO` vs literal 64x64 JW expm (T = 2.0, Romberg N=16,32,64)
     h6 = [[0j] * 6 for _ in range(6)]
     for i in range(6):
         h6[i][i] = rng.uniform(-0.8, 0.8) + 0j
@@ -1206,33 +1421,45 @@ def main():
     err_v6 = abs(amp_romb6 - amp_jw64)
     assert err_v6 < 1e-8
 
-    # 2c. T=32 scalar false-pass reproduction & Hermite Schrodinger residual certification
+    # 2c. T=32 scalar false-pass distinction & exact degree-6 4-pt GL Cauchy-Schwarz Hermite residual:
     T_fp = 32.0
     v_trap = lambda N: ((1.0 - 0.5j * T_fp / N) / (1.0 + 0.5j * T_fp / N)) ** N
     vR = (v_trap(8) - 20.0 * v_trap(16) + 64.0 * v_trap(32)) / 45.0
-    nR = (abs(v_trap(8)) ** 2 - 20.0 * abs(v_trap(16)) ** 2 + 64.0 * abs(v_trap(32)) ** 2) / 45.0
-    amp_err_fp = abs(vR - cmath.exp(-1j * T_fp))
-    assert abs(nR - 1.0) < 1e-12 and abs(amp_err_fp - 2.4858052578) < 1e-6
+    nR_sep = (abs(v_trap(8)) ** 2 - 20.0 * abs(v_trap(16)) ** 2 + 64.0 * abs(v_trap(32)) ** 2) / 45.0
+    vR_norm2 = abs(vR) ** 2
+    amp_err_romb = abs(vR - cmath.exp(-1j * T_fp))
+    assert abs(nR_sep - 1.0) < 1e-12 and abs(vR_norm2 - 2.4802896679634) < 1e-6 and abs(amp_err_romb - 2.4858052578) < 1e-6
 
-    def hermite_residual(T_val, N_grid):
+    # 4-point Gauss-Legendre on [0, 1] integrates polynomials of degree <= 7 (hence ||r(t)||^2 of degree <= 6) EXACTLY!
+    t1 = math.sqrt(3.0 / 7.0 - (2.0 / 7.0) * math.sqrt(6.0 / 5.0))
+    t2 = math.sqrt(3.0 / 7.0 + (2.0 / 7.0) * math.sqrt(6.0 / 5.0))
+    w1 = (18.0 + math.sqrt(30.0)) / 72.0
+    w2 = (18.0 - math.sqrt(30.0)) / 72.0
+    gl4 = ((0.5 - 0.5 * t2, w2), (0.5 - 0.5 * t1, w1), (0.5 + 0.5 * t1, w1), (0.5 + 0.5 * t2, w2))
+
+    def hermite_residual_cs_exact(T_val, N_grid):
         dt = T_val / N_grid
         step = (1.0 - 0.5j * dt) / (1.0 + 0.5j * dt)
         vals = [1.0 + 0j]
         for _ in range(N_grid): vals.append(vals[-1] * step)
-        gl = ((0.5 - math.sqrt(0.15), 5.0 / 18.0), (0.5, 4.0 / 9.0), (0.5 + math.sqrt(0.15), 5.0 / 18.0))
-        res_int = 0.0
+        cs_bound = 0.0
         for m in range(N_grid):
             y0, y1 = vals[m], vals[m + 1]; m0, m1 = -1j * dt * y0, -1j * dt * y1
-            for s, w in gl:
+            int_r2 = 0.0
+            for s, w in gl4:
                 psi_s = (1 + 2 * s) * (1 - s) ** 2 * y0 + s * (1 - s) ** 2 * m0 + s * s * (3 - 2 * s) * y1 + s * s * (s - 1) * m1
                 dpsi_s = (6 * s * (s - 1) * y0 + (1 - 4 * s + 3 * s * s) * m0 + 6 * s * (1 - s) * y1 + s * (3 * s - 2) * m1) / dt
-                res_int += w * dt * abs(1j * dpsi_s - psi_s)
-        return res_int, abs(vals[-1] - cmath.exp(-1j * T_val))
-    res_bad, err_bad = hermite_residual(T_fp, 32)
-    res_good, err_good = hermite_residual(T_fp, 1024)
-    assert res_bad > 1.0 and err_bad <= res_bad + 1e-9 and res_good < 0.01 and err_good <= res_good + 1e-9
+                r_s = 1j * dpsi_s - psi_s
+                int_r2 += w * dt * (r_s.real * r_s.real + r_s.imag * r_s.imag)
+            cs_bound += math.sqrt(dt * int_r2)
+        analytic_l1 = T_val * dt * dt / (12.0 * math.sqrt(1.0 + 0.25 * dt * dt))
+        return cs_bound, analytic_l1, abs(vals[-1] - cmath.exp(-1j * T_val))
 
-    # 2d. Live 40-qubit half-filling (C(40,20) = 1.38e11) discrete `Alg Dyson-FLO` echo
+    cs_bad, l1_bad, err_bad = hermite_residual_cs_exact(T_fp, 32)
+    cs_good, l1_good, err_good = hermite_residual_cs_exact(T_fp, 1024)
+    assert err_bad <= l1_bad <= cs_bad and cs_bad > 2.6
+    assert err_good <= l1_good <= cs_good and cs_good < 0.003
+
     k40 = 40
     V40 = [random_unitary_givens(k40, 60, rng) for _ in range(4)]
     F40 = basis_frame(k40, tuple(range(20)))
@@ -1241,14 +1468,15 @@ def main():
     ref40_echo = ref40 + [(-th, frms) for th, frms in reversed(ref40)]
     a40_yes = alg_dyson_flo(V40_echo, ref40_echo, F40, F40)
     assert abs(abs(a40_yes) ** 2 - 1.0) < 1e-12
-    print(f"  * 6q (64D) JW audits: Dyson-FLO err={err_flo6:.2e} | Volterra-FLO Romberg err={err_v6:.2e}")
-    print(f"  * T=32 false-pass (norm_R={nR:.15f}, err={amp_err_fp:.4f}) caught by Hermite res={res_bad:.4f}; N=1024 res={res_good:.5f} >= err={err_good:.5f}")
+    print(f"  * 6q audits: Dyson-FLO (20D wedge-3) err={err_flo6:.2e} | Volterra-FLO (64D JW) err={err_v6:.2e}")
+    print(f"  * T=32 scalar: sep norm_R={nR_sep:.12f}, |v_R|^2={vR_norm2:.4f}, Romberg err={amp_err_romb:.4f}; N=32 err={err_bad:.4f} <= L1={l1_bad:.4f} <= CS={cs_bad:.4f}; N=1024 err={err_good:.5f} <= CS={cs_good:.5f}")
     print(f"  * Live 40q half-filling (C(40,20)=1.38e11) 8-layer Dyson-FLO echo: |YES-1|={abs(abs(a40_yes)**2-1):.2e}")
 
     # -------------------------------------------------------------------------
-    # CHECK 3: Theorem 3 — Adaptive Chart-Safe Spin(2k) Robledo-Pfaffian Propagator
+    # CHECK 3: Theorem 3 — Singularity-Free Majorana-Schur Spin(2k) Pfaffian
     # -------------------------------------------------------------------------
-    print("\n[CHECK 3] Theorem 3: Chart-Safe Spin(2k) Propagator (Resolving U(pi/2)=0 Singularity)")
+    print("\n[CHECK 3] Theorem 3: Singularity-Free Spin(2k) Majorana-Schur Pfaffian & Regressions")
+    # 3a. 2-mode pairing singularity U(pi/2)=0 crash vs exact single-Pfaffian recovery:
     A2 = [[0j, 0j], [0j, 0j]]; B2 = [[0j, 1.0 + 0j], [-1.0 + 0j, 0j]]
     Hcal2 = build_bdg_matrix(A2, B2)
     caught = False
@@ -1257,31 +1485,76 @@ def main():
     except AssertionError as e:
         caught = "Singular matrix" in str(e)
     assert caught
-    _, a_pi = spin2k_exp_chart_safe(Hcal2, math.pi)
-    _, a_half = spin2k_exp_chart_safe(Hcal2, 0.5 * math.pi)
-    assert abs(a_pi - (-1.0 + 0j)) < 1e-13 and abs(a_half) < 1e-13
+    a_pi = spin2k_exact_vacuum_amp(Hcal2, math.pi)
+    a_half = spin2k_exact_vacuum_amp(Hcal2, 0.5 * math.pi)
+    a_zero = spin2k_exact_vacuum_amp(Hcal2, 0.0)
+    assert abs(a_pi - (-1.0 + 0j)) < 1e-14 and abs(a_half) < 1e-14 and abs(a_zero - 1.0) < 1e-14
 
-    A6 = [[0j] * 6 for _ in range(6)]; B6 = [[0j] * 6 for _ in range(6)]
-    for i in range(6):
-        A6[i][i] = rng.uniform(-0.55, 0.55) + 0j
-        for j in range(i + 1, 6):
-            a = complex(rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55))
-            b = complex(rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55))
-            A6[i][j] = a; A6[j][i] = a.conjugate(); B6[i][j] = b; B6[j][i] = -b
+    # 3b. 6-mode random full BdG evolution + 4-layer `Alg Dyson-Spin(2k)` vs full 64D JW:
+    def rand_bdg(k_m):
+        A = [[0j] * k_m for _ in range(k_m)]; B = [[0j] * k_m for _ in range(k_m)]
+        for i in range(k_m):
+            A[i][i] = rng.uniform(-0.55, 0.55) + 0j
+            for j in range(i + 1, k_m):
+                a = complex(rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55))
+                b = complex(rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55))
+                A[i][j] = a; A[j][i] = a.conjugate(); B[i][j] = b; B[j][i] = -b
+        return A, B
+
+    A6, B6 = rand_bdg(6)
     H64_bdg = jw_bdg_H(6, A6, B6)
     psi64_bdg = mat_vec(mat_exp([[-2.3j * x for x in row] for row in H64_bdg]), [1.0 + 0j] + [0j] * 63)
-    _, a6_safe = spin2k_exp_chart_safe(build_bdg_matrix(A6, B6), 2.3)
-    err_bdg6 = abs(a6_safe - psi64_bdg[0])
+    a6_pf = spin2k_exact_vacuum_amp(build_bdg_matrix(A6, B6), 2.3)
+    err_bdg6 = abs(a6_pf - psi64_bdg[0])
     assert err_bdg6 < 1e-13
-    print(f"  * 2-mode pairing singularity U(pi/2)=0 reproduced; chart-safe recovers alpha(pi)={a_pi.real:.14f} (err={abs(a_pi+1):.2e})")
-    print(f"  * 6q (64D) full even-parity JW BdG audit (t=2.3): chart-safe err={err_bdg6:.2e}")
+
+    # 4-layer discrete `Alg Dyson-Spin(2k)` with vacuum phase gates vs full 64D JW:
+    bdg_layers_4 = []
+    jw_mats_4 = []
+    for _ in range(4):
+        Al, Bl = rand_bdg(6)
+        tl = rng.uniform(0.4, 1.3)
+        bdg_layers_4.append((build_bdg_matrix(Al, Bl), tl))
+        jw_mats_4.append(mat_exp([[-1j * tl * x for x in row] for row in jw_bdg_H(6, Al, Bl)]))
+    thetas_spin = [0.87, -1.42, 2.09]
+    amp_dyson_spin = alg_dyson_spin2k_vacuum_proj(bdg_layers_4, thetas_spin)
+    sv_spin = [1.0 + 0j] + [0j] * 63
+    for r in range(3):
+        sv_spin = mat_vec(jw_mats_4[r], sv_spin)
+        sv_spin[0] *= cmath.exp(1j * thetas_spin[r])
+    sv_spin = mat_vec(jw_mats_4[3], sv_spin)
+    err_dyson_spin = abs(amp_dyson_spin - sv_spin[0])
+    assert err_dyson_spin < 1e-13
+
+    # 3c. Regression test 1 (12-mode cross-half pairing B_{j,j+6}=1 at t=1.1, pi/2, pi):
+    A12 = [[0j] * 12 for _ in range(12)]; B12 = [[0j] * 12 for _ in range(12)]
+    for j in range(6):
+        B12[j][j + 6] = 1.0 + 0j; B12[j + 6][j] = -1.0 + 0j
+    H12 = build_bdg_matrix(A12, B12)
+    err_12 = 0.0
+    for tv in (1.1, 0.5 * math.pi, math.pi):
+        err_12 = max(err_12, abs(spin2k_exact_vacuum_amp(H12, tv) - (math.cos(tv) ** 6)))
+    assert err_12 < 1e-13
+
+    # 3d. Regression test 2 (64-mode A=I_k, B=0, t=1/16 -> exact exp(2i) with Re < 0!):
+    k64 = 64
+    A64 = [[1.0 + 0j if i == j else 0j for j in range(k64)] for i in range(k64)]
+    B64 = [[0j] * k64 for _ in range(k64)]
+    got64 = spin2k_exact_vacuum_amp(build_bdg_matrix(A64, B64), 1.0 / 16.0)
+    exp64 = cmath.exp(2.0j)
+    err_64 = abs(got64 - exp64)
+    assert got64.real < 0.0 and err_64 < 1e-13
+    print(f"  * 2-mode pairing singularity crash reproduced; Majorana-Schur Pfaffian alpha(pi)={a_pi.real:.14f}, alpha(pi/2)={abs(a_half):.1e}")
+    print(f"  * 6q (64D JW) BdG err={err_bdg6:.2e} | 4-layer Dyson-Spin(2k) err={err_dyson_spin:.2e} | k=12 cross-half err={err_12:.2e} | k=64 Re<0 err={err_64:.2e}")
 
     # -------------------------------------------------------------------------
-    # CHECK 4: Theorem 4 — Common-Disk Conformal, Schur, 6q B_6, & `Alg CubeZero-3a`
+    # CHECK 4: Theorem 4 — Conformal Disk, Schur, Exact-Integer B_6, & `CubeZero-3a`
     # -------------------------------------------------------------------------
-    print("\n[CHECK 4] Theorem 4: Common-Disk Conformal LB, Schur Audit, 6q B_6, & `Alg CubeZero-3a`")
+    print("\n[CHECK 4] Theorem 4: Common-Disk Conformal LB, Schur Audit, Exact-Integer B_6, & `CubeZero-3a`")
     for lam in (0.1, 0.01, 0.001):
-        assert math.pi / (4.0 * math.atan(math.sqrt(2.0 * lam / (1.0 + lam)))) > math.pi / (4.0 * math.atan(math.sqrt(2.5 * lam)))
+        s0 = 2.0 * lam / (1.0 + lam)
+        assert s0 < 5.0 * lam / (2.0 + 3.0 * lam) < 2.5 * lam
+        assert math.pi / (4.0 * math.atan(math.sqrt(s0))) > math.pi / (4.0 * math.atan(math.sqrt(2.5 * lam)))
     for _ in range(50):
         al = complex(rng.uniform(-3.0, 3.0), rng.uniform(-3.0, 3.0))
         R_al = abs(1.0 - (2.0 / 3.0) * al) + (2.0 / 3.0) * abs(al)
@@ -1321,7 +1594,10 @@ def main():
     k_rew = path_lap_cond([1.0, 1.0])
     assert abs(k_4blk - 455.3421) < 1e-3 and abs(k_2post - 6.78496) < 1e-3 and abs(k_rew - 6.85410) < 1e-3
 
-    # Exact 6q B_6 compatible-pair count C={1:1, 16:56, 64:4936, 256:83520}, M_2 = 3263/8
+    # Exact INTEGER Z[zeta_8] Walsh-Hadamard construction of 6q B_6 (zero floating-point arithmetic!):
+    # Represent c0 + c1*w + c2*w^2 + c3*w^3 in Z[zeta_8] (w = e^{i pi/4}, w^4 = -1) as 4-tuples of ints!
+    Z8_POW = [(1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1),
+              (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, -1, 0), (0, 0, 0, -1)]
     def cz_f(a, b): return [(1 << a, 2), (1 << b, 2), ((1 << a) | (1 << b), 6)]
     def ccz_f(a, b, c):
         ma, mb, mc = 1 << a, 1 << b, 1 << c
@@ -1331,22 +1607,26 @@ def main():
         for m, d in fl: mp[m] = (mp.get(m, 0) + d) & 7
         return [(m, d) for m, d in sorted(mp.items()) if d]
     def neg_f(fl): return [(m, (-d) & 7) for m, d in fl]
-    def fwht_c(vec):
+    def fwht_z8(vec):
         n = len(vec); a = list(vec); step = 1
         while step < n:
             for i in range(0, n, 2 * step):
                 for j in range(i, i + step):
-                    u, v = a[j], a[j + step]; a[j] = u + v; a[j + step] = u - v
+                    u, v = a[j], a[j + step]
+                    a[j] = (u[0] + v[0], u[1] + v[1], u[2] + v[2], u[3] + v[3])
+                    a[j + step] = (u[0] - v[0], u[1] - v[1], u[2] - v[2], u[3] - v[3])
             step <<= 1
-        s = 1.0 / math.sqrt(n)
-        return [x * s for x in a]
+        return a
+
     base_tri = [(0, 1, 2), (1, 3, 4), (2, 3, 5)]
     base_q = [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 3), (2, 4)]
-    def perm_c4(perm):
+    def perm_c4_exact_int(perm):
         fl = merge_f([x for a, b, c in base_tri for x in ccz_f(perm[a], perm[b], perm[c])]
                      + [x for a, b in base_q for x in cz_f(perm[a], perm[b])])
-        wh = fwht_c([POW_T[sum(d for m, d in fl if (m & x).bit_count() & 1) & 7] for x in range(64)])
-        a = [1 if v.real < 0 else 0 for v in wh]
+        wh = fwht_z8([Z8_POW[sum(d for m, d in fl if (m & x).bit_count() & 1) & 7] for x in range(64)])
+        # Every entry of wh MUST be exact +-8 (i.e. (+-8, 0, 0, 0)) — exact integer flat bent spectrum!
+        assert all(v in ((8, 0, 0, 0), (-8, 0, 0, 0)) for v in wh)
+        a = [1 if v[0] < 0 else 0 for v in wh]
         for i in range(6):
             st = 1 << i
             for mm in range(64):
@@ -1358,13 +1638,37 @@ def main():
             if len(bits) == 1: dfl.append((mm, 4))
             elif len(bits) == 2: dfl.extend(cz_f(bits[0], bits[1]))
             elif len(bits) == 3: dfl.extend(ccz_f(bits[0], bits[1], bits[2]))
+            else: raise AssertionError(f"Unexpected degree {len(bits)}")
         return fl, merge_f(dfl)
-    g1, g1s = perm_c4([0, 1, 2, 3, 4, 5])
-    g3, g3s = perm_c4([1, 2, 3, 4, 5, 0])
-    g2, g2s = perm_c4([2, 3, 4, 5, 0, 1])
-    ch6 = ([("Z", m, d) for m, d in g1] + [("X", m, d) for m, d in merge_f(g3s + neg_f(g1s))]
-           + [("Z", m, d) for m, d in merge_f(g2s + neg_f(g3))] + [("X", m, d) for m, d in neg_f(g2)])
-    # Extract dual IQP forms and compatible pairs
+
+    g1, g1s = perm_c4_exact_int([0, 1, 2, 3, 4, 5])
+    g3, g3s = perm_c4_exact_int([1, 2, 3, 4, 5, 0])
+    g2, g2s = perm_c4_exact_int([2, 3, 4, 5, 0, 1])
+    layers_b6 = [g1, merge_f(g3s + neg_f(g1s)), merge_f(g2s + neg_f(g3)), neg_f(g2)]
+    # Verify exact zero cubic radical on ALL FOUR layers of B_6!
+    for lay in layers_b6:
+        # Reconstruct cubic triples (odd-weight coefficients of size 3 in mobius expansion of lay):
+        f_vals = [((sum(d for m, d in lay if (m & x).bit_count() & 1) & 7) >> 2) for x in range(64)]
+        anf = f_vals[:]
+        for i in range(6):
+            st = 1 << i
+            for mm in range(64):
+                if mm & st: anf[mm] ^= anf[mm ^ st]
+        # Cubic radical: vectors v != 0 whose directional Hessian M(v) == 0 on F_2^6
+        tris = [tuple(i for i in range(6) if (mm >> i) & 1) for mm in range(64) if mm.bit_count() == 3 and anf[mm]]
+        rad_cnt = 0
+        for v in range(1, 64):
+            rows = [0] * 6
+            for i, j, l in tris:
+                if (v >> l) & 1: rows[i] ^= 1 << j; rows[j] ^= 1 << i
+                if (v >> j) & 1: rows[i] ^= 1 << l; rows[l] ^= 1 << i
+                if (v >> i) & 1: rows[j] ^= 1 << l; rows[l] ^= 1 << j
+            if all(r == 0 for r in rows):
+                rad_cnt += 1
+        assert rad_cnt == 0
+
+    ch6 = ([("Z", m, d) for m, d in layers_b6[0]] + [("X", m, d) for m, d in layers_b6[1]]
+           + [("Z", m, d) for m, d in layers_b6[2]] + [("X", m, d) for m, d in layers_b6[3]])
     zm, za, xr = [], [], []
     for ax, m, d in ch6:
         if ax == "Z": zm.append(m); za.append(d & 7)
@@ -1448,48 +1752,66 @@ def main():
     m2_6 = Fraction(1 << r6, 1 << 12) * sum(Fraction(cnt, s) for s, cnt in C6.items())
     assert r_T6 == 12 and C6 == {1: 1, 16: 56, 64: 4936, 256: 83520} and m2_6 == Fraction(3263, 8)
 
-    # `Alg CubeZero-3a` on xyz + 25 random dense cubics
+    # `Alg CubeZero-3a`: xyz (6) + regression seed 259 (36) + const_bit=1 (-36) + 25 random dense cubics:
     s_xyz, _ = alg_cubezero_3a(3, [(0, 1, 2)], [], 0, Random(0))
     assert s_xyz == 6
+    rng259 = Random(259)
+    tr259 = rng259.sample(list(combinations(range(6), 3)), 6)
+    bf259 = sum(-1 if (sum(((x >> i) & (x >> j) & (x >> l) & 1) for i, j, l in tr259) & 1) else 1 for x in range(64))
+    cz259, _ = alg_cubezero_3a(6, tr259, [], 0, rng259)
+    cz259_neg, _ = alg_cubezero_3a(6, tr259, [], 0, Random(259), const_bit=1)
+    assert bf259 == 36 and cz259 == 36 and cz259_neg == -36
     for idx in range(25):
         dt = 6 + (idx % 3)
         tr = rng.sample(list(combinations(range(dt), 3)), 5 + (idx % 8))
         qp = rng.sample(list(combinations(range(dt), 2)), 4)
         lm = rng.randrange(1 << dt)
-        bf = sum(-1 if (((x & lm).bit_count() ^ sum(((x >> i) & (x >> j) & 1) for i, j in qp) ^
+        cb = idx & 1
+        bf = sum(-1 if ((cb ^ (x & lm).bit_count() ^ sum(((x >> i) & (x >> j) & 1) for i, j in qp) ^
                          sum(((x >> i) & (x >> j) & (x >> l) & 1) for i, j, l in tr)) & 1) else 1 for x in range(1 << dt))
-        cz, _ = alg_cubezero_3a(dt, tr, qp, lm, rng)
+        cz, _ = alg_cubezero_3a(dt, tr, qp, lm, rng, const_bit=cb)
         assert cz == bf
-    print(f"  * Common-disk D={{|z-1/3|<=2/3}} verified across 50 complex multishifts; Schur table orig={k_orig:.2f}, 4blk={k_4blk:.4f}, 2post={k_2post:.5f}, rew={k_rew:.5f}")
-    print(f"  * 6q B_6 exact compatible pairs: r_T={r_T6}, C={C6}, M_2={m2_6}; `Alg CubeZero-3a` PASSES xyz (6) + 25/25 dense cubics")
+    print(f"  * Common-disk D={{|z-1/3|<=2/3}} verified across 50 shifts; Schur table orig={k_orig:.2f}, 4blk={k_4blk:.4f}, 2post={k_2post:.5f}, rew={k_rew:.5f}")
+    print(f"  * Exact-integer Z[zeta_8] B_6: r_T={r_T6}, rad_3=0 (4/4 layers), C={C6}, M_2={m2_6}; `CubeZero-3a` PASSES xyz(6), seed259(36), + 25/25")
 
     # -------------------------------------------------------------------------
-    # CHECK 5: Theorem 5 — Gaussian Parity-Cycle & Pfaffian Elimination
+    # CHECK 5: Theorem 5 — Exact Z[i] CZ Split, 3^b Second Moment, Elim & Rank-4 Wall
     # -------------------------------------------------------------------------
-    print("\n[CHECK 5] Theorem 5: Gaussian CZ Split, 3^b Falsifier, Rank-<=3 Pfaffian Elim, & 3-CZ Rank-4 Wall")
-    def m4(De, Do):
-        M = [[0j] * 4 for _ in range(4)]
-        M[0][0], M[0][3], M[3][0], M[3][3] = De[0][0], De[0][1], De[1][0], De[1][1]
-        M[1][1], M[1][2], M[2][1], M[2][2] = Do[0][0], Do[0][1], Do[1][0], Do[1][1]
-        return M
-    De = [[1+0j, 0j], [0j, -1+0j]]; Do = [[1+0j, 0j], [0j, 1+0j]]
-    Ce = [[0j, -1-1j], [1+0j, 0j]]; Co = [[0j, 1-1j], [1+0j, 0j]]
-    Gp_e = [[De[r][c] + Ce[r][c] for c in range(2)] for r in range(2)]
-    Gp_o = [[Do[r][c] + Co[r][c] for c in range(2)] for r in range(2)]
-    Gm_e = [[De[r][c] - Ce[r][c] for c in range(2)] for r in range(2)]
-    Gm_o = [[Do[r][c] - Co[r][c] for c in range(2)] for r in range(2)]
-    for blk in (Gp_e, Gp_o, Gm_e, Gm_o):
-        assert abs(det_complex(blk) - 1j) < 1e-14
-    Gp, Gm, CZ = m4(Gp_e, Gp_o), m4(Gm_e, Gm_o), m4(De, Do)
+    print("\n[CHECK 5] Theorem 5: Exact Z[i] CZ Split, 3^b Second Moment, Pfaffian Elim, & Exact Z[i] Rank-4 Wall")
+    # Exact Z[i] check of G_+- = D +- C parity blocks (each det === i) and full 4x4 det === -1:
+    Gp_e_gi = [((1, 0), (-1, -1)), ((1, 0), (-1, 0))]
+    Gp_o_gi = [((1, 0), (1, -1)), ((1, 0), (1, 0))]
+    Gm_e_gi = [((1, 0), (1, 1)), ((-1, 0), (-1, 0))]
+    Gm_o_gi = [((1, 0), (-1, 1)), ((-1, 0), (1, 0))]
+    for blk in (Gp_e_gi, Gp_o_gi, Gm_e_gi, Gm_o_gi):
+        d2 = gi_sub(gi_mul(blk[0][0], blk[1][1]), gi_mul(blk[0][1], blk[1][0]))
+        assert d2 == (0, 1)  # exact i!
+    # Exact Fraction check of E[|X|^2] = 3^b and E[(Re X)^2] = (3^b + Re((1+2i)^b))/2 for b = 1, 2, 3:
     for b in (1, 2, 3):
-        xs = []
+        sum_abs2 = 0
+        sum_re2 = 0
         for sgs in product((1, -1), repeat=2 * b):
-            amp = 1.0 + 0j
+            amp = (1, 0)
             for p in range(b):
-                amp *= cmat_mul(Gp if sgs[2 * p + 1] == 1 else Gm, Gp if sgs[2 * p] == 1 else Gm)[0][0]
-            xs.append(amp)
-        assert abs(sum(abs(v) ** 2 for v in xs) / len(xs) - 3 ** b) < 1e-12
-        assert abs(sum(v.real ** 2 for v in xs) / len(xs) - 0.5 * (3 ** b + ((1 + 2j) ** b).real)) < 1e-12
+                # (G_{s2} G_{s1})_{00,00} = 1 + s1*s2*(-1 - i)
+                pr = sgs[2 * p] * sgs[2 * p + 1]
+                fac = (1 - pr, -pr)
+                amp = gi_mul(amp, fac)
+            sum_abs2 += amp[0] * amp[0] + amp[1] * amp[1]
+            sum_re2 += amp[0] * amp[0]
+        n_cfg = 1 << (2 * b)
+        assert Fraction(sum_abs2, n_cfg) == Fraction(3 ** b)
+        z_1p2i_b = (1, 0)
+        for _ in range(b): z_1p2i_b = gi_mul(z_1p2i_b, (1, 2))
+        assert Fraction(sum_re2, n_cfg) == Fraction(3 ** b + z_1p2i_b[0], 2)
+
+    # Zero-pivot & empty-external regression tests for reduce_rank3_4leg_packet:
+    K_zero6 = [[0j] * 6 for _ in range(6)]
+    lam_z, _, _ = reduce_rank3_4leg_packet(K_zero6, [0, 1, 2, 3])
+    assert lam_z == 0j
+    K_noext = [[0j, 2.0 + 1j, 0j, 0j], [-2.0 - 1j, 0j, 0j, 0j], [0j, 0j, 0j, 3.0], [0j, 0j, -3.0, 0j]]
+    lam_ne, Kpi_ne, _ = reduce_rank3_4leg_packet(K_noext, [0, 1, 2, 3])
+    assert abs(lam_ne * Kpi_ne[0][1] - pfaffian_complex(K_noext)) < 1e-13
 
     U43 = [[complex(rng.randint(-3, 3), rng.randint(-3, 3)) for _ in range(3)] for _ in range(4)]
     V38 = [[complex(rng.randint(-3, 3), rng.randint(-3, 3)) for _ in range(8)] for _ in range(3)]
@@ -1517,6 +1839,7 @@ def main():
         max_el = max(max_el, abs(pff - lam_el * pfaffian_complex(sr)) / max(1.0, abs(pff)))
     assert max_el < 1e-11
 
+    assert single_pfaffian_optional_pair_sum([], []) == 1.0 + 0.0j  # empty-set Pf(empty)=1 convention
     K10 = [[0j] * 10 for _ in range(10)]
     for i in range(10):
         for j in range(i + 1, 10): v = complex(rng.uniform(-1, 1), rng.uniform(-1, 1)); K10[i][j] = v; K10[j][i] = -v
@@ -1528,47 +1851,89 @@ def main():
     sp_err = abs(single_pfaffian_optional_pair_sum(K10, wts) - bf_p)
     assert sp_err < 1e-12
 
-    # 4-mode 3-CZ exact rank-4/4 wall reproducing scaled det 6144 + 1792i
-    def emb16(M4):
-        M16 = [[0j] * 16 for _ in range(16)]
-        for x in range(16):
-            idx_in = (((x >> 1) & 1) << 1) | ((x >> 2) & 1)
-            base = x & ~0b0110
-            for idx_out in range(4):
-                if M4[idx_out][idx_in] != 0j:
-                    M16[base | (((idx_out >> 1) & 1) << 1) | ((idx_out & 1) << 2)][x] += M4[idx_out][idx_in]
-        return M16
-    Gp16 = emb16(Gp)
-    pp = [0.5 + 0j if i in (0, 3, 12, 15) else 0j for i in range(16)]
-    gammas = []
+    # Exact Gaussian-integer (Z[i]) verification of 4-mode 3-CZ rank-4/4 wall:
+    # Work with unnormalized 2|++> (entries in {0, 1}) so 4*A_0 = (8, -6) and 4*A_0*K_{Q1,Q2} is in Z[i]!
+    Gp4_gi = [[(0, 0)] * 4 for _ in range(4)]
+    Gp4_gi[0][0], Gp4_gi[0][3], Gp4_gi[3][0], Gp4_gi[3][3] = Gp_e_gi[0][0], Gp_e_gi[0][1], Gp_e_gi[1][0], Gp_e_gi[1][1]
+    Gp4_gi[1][1], Gp4_gi[1][2], Gp4_gi[2][1], Gp4_gi[2][2] = Gp_o_gi[0][0], Gp_o_gi[0][1], Gp_o_gi[1][0], Gp_o_gi[1][1]
+    Gp16_gi = [[(0, 0)] * 16 for _ in range(16)]
+    for x in range(16):
+        idx_in = (((x >> 1) & 1) << 1) | ((x >> 2) & 1)
+        base = x & ~0b0110
+        for idx_out in range(4):
+            val = Gp4_gi[idx_out][idx_in]
+            if val != (0, 0):
+                row_out = base | (((idx_out >> 1) & 1) << 1) | ((idx_out & 1) << 2)
+                Gp16_gi[row_out][x] = gi_add(Gp16_gi[row_out][x], val)
+
+    def gi_mat_vec(M, v):
+        out = []
+        for row in M:
+            acc = (0, 0)
+            for a, b in zip(row, v):
+                if a != (0, 0) and b != (0, 0):
+                    acc = gi_add(acc, gi_mul(a, b))
+            out.append(acc)
+        return out
+
+    def gi_dot(u, v):
+        acc = (0, 0)
+        for a, b in zip(u, v):
+            if a != (0, 0) and b != (0, 0):
+                acc = gi_add(acc, gi_mul(a, b))
+        return acc
+
+    pp2 = [(1, 0) if i in (0, 3, 12, 15) else (0, 0) for i in range(16)]  # 2|++> (real!)
+    gammas_gi = []
     for mi in range(4):
         bit = 1 << mi; mask = bit - 1
-        ge = [[0j] * 16 for _ in range(16)]; go = [[0j] * 16 for _ in range(16)]
+        ge = [[(0, 0)] * 16 for _ in range(16)]; go = [[(0, 0)] * 16 for _ in range(16)]
         for x in range(16):
-            sg = -1.0 if ((x & mask).bit_count() & 1) else 1.0; y = x ^ bit
-            ge[y][x] = sg; go[y][x] = (-1j if (x & bit) else 1j) * sg
-        gammas.extend([ge, go])
-    A0 = vec_dot(pp, mat_vec(Gp16, mat_vec(Gp16, mat_vec(Gp16, pp))))
-    braL = [sum(pp[i].conjugate() * Gp16[i][j] for i in range(16)) for j in range(16)]
-    ketR = mat_vec(Gp16, pp); braL2 = [sum(braL[i] * Gp16[i][j] for i in range(16)) for j in range(16)]; ketR2 = mat_vec(Gp16, ketR)
+            sg = -1 if ((x & mask).bit_count() & 1) else 1; y = x ^ bit
+            ge[y][x] = (sg, 0)
+            go[y][x] = (0, -sg if (x & bit) else sg)
+        gammas_gi.extend([ge, go])
+
+    A0_x4 = gi_dot(pp2, gi_mat_vec(Gp16_gi, gi_mat_vec(Gp16_gi, gi_mat_vec(Gp16_gi, pp2))))
+    assert A0_x4 == (8, -6)  # Exact 4*A_0 = 8 - 6i!
+    A0_c = complex(A0_x4[0], A0_x4[1]) / 4.0
+    # Left-multiplied real row vector braL_x2 = pp2^T Gp16_gi
+    def gi_vec_mat(v, M):
+        out = [(0, 0)] * 16
+        for i, vi in enumerate(v):
+            if vi != (0, 0):
+                for j in range(16):
+                    if M[i][j] != (0, 0):
+                        out[j] = gi_add(out[j], gi_mul(vi, M[i][j]))
+        return out
+
+    braL_x2 = gi_vec_mat(pp2, Gp16_gi)
+    braL2_x2 = gi_vec_mat(braL_x2, Gp16_gi)
+    ketR_x2 = gi_mat_vec(Gp16_gi, pp2)
+    ketR2_x2 = gi_mat_vec(Gp16_gi, ketR_x2)
     for v1, v2 in product((0, 1), repeat=2):
-        gs2, gs1 = gammas[4 * v2 : 4 * v2 + 4], gammas[4 * v1 : 4 * v1 + 4]
+        gs2, gs1 = gammas_gi[4 * v2 : 4 * v2 + 4], gammas_gi[4 * v1 : 4 * v1 + 4]
+        cross_gi = [[gi_dot(braL_x2, gi_mat_vec(gs2[a], gi_mat_vec(Gp16_gi, gi_mat_vec(gs1[b], ketR_x2))))
+                     for b in range(4)] for a in range(4)]
+        # Exact Z[i] 24-term Leibniz determinant == 6144 + 1792i!
+        assert gi_det_4x4(cross_gi) == (6144, 1792)
+        # Also verify Pfaffian sum == 0.5 identically in complex arithmetic:
         K8 = [[0j] * 8 for _ in range(8)]
         for a in range(8):
             for b in range(a + 1, 8):
-                if a < 4 and b < 4: val = sum(braL[i] * mat_vec(gs2[a], mat_vec(gs2[b], ketR2))[i] for i in range(16)) / A0
-                elif a >= 4 and b >= 4: val = sum(braL2[i] * mat_vec(gs1[a - 4], mat_vec(gs1[b - 4], ketR))[i] for i in range(16)) / A0
-                else: val = sum(braL[i] * mat_vec(gs2[a], mat_vec(Gp16, mat_vec(gs1[b - 4], ketR)))[i] for i in range(16)) / A0
+                if a < 4 and b < 4:
+                    gval = gi_dot(braL_x2, gi_mat_vec(gs2[a], gi_mat_vec(gs2[b], ketR2_x2)))
+                elif a >= 4 and b >= 4:
+                    gval = gi_dot(braL2_x2, gi_mat_vec(gs1[a - 4], gi_mat_vec(gs1[b - 4], ketR_x2)))
+                else:
+                    gval = cross_gi[a][b - 4]
+                val = complex(gval[0], gval[1]) / (4.0 * A0_c)
                 K8[a][b] = val; K8[b][a] = -val
-        amp_pf = (A0 / 4.0) * (1.0 - pfaffian_complex([[K8[i][j] for j in range(4)] for i in range(4)])
-                               - pfaffian_complex([[K8[i][j] for j in range(4, 8)] for i in range(4, 8)]) + pfaffian_complex(K8))
+        amp_pf = (A0_c / 4.0) * (1.0 - pfaffian_complex([[K8[i][j] for j in range(4)] for i in range(4)])
+                                 - pfaffian_complex([[K8[i][j] for j in range(4, 8)] for i in range(4, 8)]) + pfaffian_complex(K8))
         assert abs(amp_pf - 0.5) < 1e-13
-        cross = [[K8[i][j] for j in range(4, 8)] for i in range(4)]
-        assert rank_complex(cross) == 4
-        d_int = det_complex([[cross[i][j] * (4.0 * A0) for j in range(4)] for i in range(4)])
-        assert abs(d_int - (6144.0 + 1792.0j)) < 1e-6
-    print(f"  * Matchgate split det=i & 3^b variance (3,9,27) PASS; rank-<=3 elim err={max_el:.2e}; single-Pf pair sum err={sp_err:.2e}")
-    print(f"  * 4-mode 3-CZ falsifier (4/4 wire choices): Pfaffian sum=0.5 exact, cross rank=4/4, scaled det=6144+1792i")
+    print(f"  * Exact Z[i] matchgate split (det=i) & Fraction 3^b second moments (3,9,27) PASS; rank-<=3 elim err={max_el:.2e} (+ zero-pivot PASS); single-Pf err={sp_err:.2e}")
+    print("  * Exact Z[i] 4-mode 3-CZ falsifier (4/4 wire choices): 4*A_0=8-6i, Pfaffian sum=0.5, exact Leibniz det=6144+1792i")
 
     elapsed = time.perf_counter() - t0
     print("\n" + "=" * 100)
