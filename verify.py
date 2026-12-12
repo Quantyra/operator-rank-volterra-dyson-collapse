@@ -690,21 +690,29 @@ def nambu_to_majorana_skew(H_cal):
         Um[k + j][2 * j] = 0.5; Um[k + j][2 * j + 1] = -0.5j
     Um_dag = cmat_dagger(Um)
     M = cmat_mul(cmat_mul(Um_dag, H_cal), Um)
+    scale_m = max((abs(M[r][c]) for r in range(n) for c in range(n)), default=0.0)
+    tol_m = 1e-11 * max(1.0, scale_m)
     K_real = [[(-2j * M[r][c]).real for c in range(n)] for r in range(n)]
     for r in range(n):
         for c in range(n):
-            assert abs((-2j * M[r][c]).imag) < 1e-11
-            assert abs(K_real[r][c] + K_real[c][r]) < 1e-11
+            assert abs((-2j * M[r][c]).imag) <= tol_m
+            assert abs(K_real[r][c] + K_real[c][r]) <= tol_m
     return K_real
 
 
 def real_skew_schur(K):
     """
-    Real orthogonal block-diagonalization of a 2k x 2k real skew-symmetric matrix K:
+    Scale-normalized real orthogonal block-diagonalization of a 2k x 2k real skew-symmetric matrix K:
     returns (O, lams) with O orthogonal and O K O^T = block_diag([[0, lam_j], [-lam_j, 0]]), lam_j >= 0.
+    Normalizing K by max|K_ij| prevents premature zero-frequency truncation for tiny or huge generators
+    (e.g., H = 1e-13 * I evolved to t = 2e13).
     """
     n = len(K)
-    S = [[sum(K[r][i] * K[r][j] for r in range(n)) for j in range(n)] for i in range(n)]
+    scale = max((abs(K[i][j]) for i in range(n) for j in range(n)), default=0.0)
+    if scale == 0.0:
+        return [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)], [0.0] * (n // 2)
+    Kn = [[x / scale for x in row] for row in K]
+    S = [[sum(Kn[r][i] * Kn[r][j] for r in range(n)) for j in range(n)] for i in range(n)]
     V = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
     A = [row[:] for row in S]
     for _ in range(30 * n * n):
@@ -750,14 +758,17 @@ def real_skew_schur(K):
         if nv < 1e-7:
             continue
         v = [x / nv for x in v]
-        Kv = [sum(K[r][c] * v[c] for c in range(n)) for r in range(n)]
+        Kv = [sum(Kn[r][c] * v[c] for c in range(n)) for r in range(n)]
         lam = math.sqrt(sum(x * x for x in Kv))
-        if lam > 1e-12:
+        if lam > 1e-14:
             w = orth([-x / lam for x in Kv])
             nw = math.sqrt(sum(x * x for x in w))
-            w = [x / nw for x in w]
-            basis.append(v); basis.append(w)
-            lams.append(lam)
+            if nw > 1e-12:
+                w = [x / nw for x in w]
+                basis.append(v); basis.append(w)
+                lams.append(lam * scale)
+            else:
+                basis.append(v)
         else:
             basis.append(v)
     while len(lams) < n // 2:
@@ -1544,8 +1555,14 @@ def main():
     exp64 = cmath.exp(2.0j)
     err_64 = abs(got64 - exp64)
     assert got64.real < 0.0 and err_64 < 1e-13
+
+    # 3e. Regression test 3 (tiny-generator scale-invariance: H = 1e-13 * I, t = 2e13 -> exact exp(i)):
+    H_tiny = build_bdg_matrix([[1e-13 + 0j]], [[0j]])
+    got_tiny = spin2k_exact_vacuum_amp(H_tiny, 2e13)
+    err_tiny = abs(got_tiny - cmath.exp(1.0j))
+    assert err_tiny < 1e-13
     print(f"  * 2-mode pairing singularity crash reproduced; Majorana-Schur Pfaffian alpha(pi)={a_pi.real:.14f}, alpha(pi/2)={abs(a_half):.1e}")
-    print(f"  * 6q (64D JW) BdG err={err_bdg6:.2e} | 4-layer Dyson-Spin(2k) err={err_dyson_spin:.2e} | k=12 cross-half err={err_12:.2e} | k=64 Re<0 err={err_64:.2e}")
+    print(f"  * 6q (64D JW) BdG err={err_bdg6:.2e} | 4-layer Dyson-Spin(2k) err={err_dyson_spin:.2e} | k=12 cross-half err={err_12:.2e} | k=64 Re<0 err={err_64:.2e} | 1e-13 scale err={err_tiny:.2e}")
 
     # -------------------------------------------------------------------------
     # CHECK 4: Theorem 4 — Conformal Disk, Schur, Exact-Integer B_6, & `CubeZero-3a`
